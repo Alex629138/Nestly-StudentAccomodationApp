@@ -7,12 +7,16 @@ activityCompose = "1.10.1"
 composeBom = "2025.04.00"
 navigationCompose = "2.8.9"
 room = "2.6.1"
+coil = "2.6.0"
+jbcrypt = "0.4"
 ksp = "2.1.0-1.0.29"
 junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
 
 [libraries]
+jbcrypt = { group = "org.mindrot", name = "jbcrypt", version.ref = "jbcrypt" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }

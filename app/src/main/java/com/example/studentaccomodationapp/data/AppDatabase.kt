@@ -5,9 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Accommodation::class], version = 1, exportSchema = false)
+@Database(entities = [Accommodation::class, User::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
+
     abstract fun accommodationDao(): AccommodationDao
+    abstract fun userDao(): UserDao
 
     companion object {
         @Volatile
@@ -18,8 +20,10 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "accommodation_database"
-                ).build()
+                    "student_accommodation_db_v3"
+                )
+                .fallbackToDestructiveMigration()
+                .build()
                 INSTANCE = instance
                 instance
             }

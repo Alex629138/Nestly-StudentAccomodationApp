@@ -11,5 +11,6 @@ data class Accommodation(
     val price: Double,
     val location: String,
     val imageUrl: String,
-    val contactInfo: String
+    val contactInfo: String,
+    val landlordEmail: String = "system@example.com" // Default for seeded data
 )

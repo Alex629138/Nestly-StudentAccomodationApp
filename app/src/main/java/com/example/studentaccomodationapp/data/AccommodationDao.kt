@@ -17,6 +17,9 @@ interface AccommodationDao {
     @Query("SELECT * FROM accommodations WHERE location LIKE '%' || :query || '%' OR title LIKE '%' || :query || '%'")
     fun searchAccommodations(query: String): Flow<List<Accommodation>>
 
+    @Query("SELECT * FROM accommodations WHERE landlordEmail = :email")
+    fun getAccommodationsByLandlord(email: String): Flow<List<Accommodation>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(accommodations: List<Accommodation>)
 }
