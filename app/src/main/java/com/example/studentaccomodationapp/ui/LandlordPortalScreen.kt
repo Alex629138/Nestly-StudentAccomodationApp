@@ -2,13 +2,19 @@ package com.example.studentaccomodationapp.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.twotone.Add
+import androidx.compose.material.icons.twotone.Email
+import androidx.compose.material.icons.twotone.Home
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,66 +24,107 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.studentaccomodationapp.data.Accommodation
-import com.example.studentaccomodationapp.ui.theme.Brown
-import com.example.studentaccomodationapp.ui.theme.Vanilla
+import com.example.studentaccomodationapp.ui.theme.*
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LandlordPortalScreen(
     viewModel: AccommodationViewModel,
+    onMessagesClick: () -> Unit,
     onLogout: () -> Unit
 ) {
     val user by viewModel.currentUser.collectAsState()
     val myListings by viewModel.landlordAccommodations.collectAsState()
-    var showAddListingDialog by remember { mutableStateOf(false) }
+    var showAddListingSheet by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
                     Column {
-                        Text("Landlord Portal", color = Brown, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            "Landlord Portal",
+                            color = Blue,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
                         user?.let {
                             Text(
-                                "Welcome, ${it.firstName} ${it.lastName}", 
-                                color = Brown.copy(alpha = 0.7f), 
-                                style = MaterialTheme.typography.bodySmall
+                                "Welcome, ${it.firstName}",
+                                color = Black,
+                                style = MaterialTheme.typography.titleSmall
                             )
                         }
                     }
                 },
                 actions = {
+                    IconButton(onClick = onMessagesClick) {
+                        Icon(
+                            Icons.TwoTone.Email,
+                            contentDescription = "Messages",
+                            tint = Blue
+                        )
+                    }
                     IconButton(onClick = onLogout) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout", tint = Brown)
+                        Icon(
+                            Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = "Logout",
+                            tint = Blue
+                        )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Vanilla)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = White
+                )
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAddListingDialog = true },
-                containerColor = Brown,
-                contentColor = Vanilla,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("New Listing") }
-            )
-        }
+        containerColor = White
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Vanilla)
+                .background(White)
         ) {
             if (myListings.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Home, contentDescription = null, modifier = Modifier.size(64.dp), tint = Brown.copy(alpha = 0.3f))
+                Column(modifier = Modifier.fillMaxSize().padding(16.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            Icons.TwoTone.Home,
+                            contentDescription = "Home icon",
+                            modifier = Modifier.size(64.dp),
+                            tint = Blue
+                        )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("No listings yet", color = Brown.copy(alpha = 0.5f))
+                        Text(
+                            "No listings yet",
+                            color = Blue,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+
+                    Button(
+                        onClick = { showAddListingSheet = true },
+                        modifier = Modifier.height(48.dp)
+                            .fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Blue,
+                            contentColor = White
+                        ),
+                    ) {
+                        Icon(Icons.TwoTone.Add, "Add listing")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Add new listing",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             } else {
@@ -85,7 +132,7 @@ fun LandlordPortalScreen(
                     text = "My Listings",
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.titleLarge,
-                    color = Brown,
+                    color = Black,
                     fontWeight = FontWeight.Bold
                 )
                 LazyColumn(
@@ -100,17 +147,25 @@ fun LandlordPortalScreen(
             }
         }
 
-        if (showAddListingDialog) {
-            AddListingDialog(
-                landlordEmail = user?.email ?: "",
-                onDismiss = { showAddListingDialog = false },
-                onConfirm = { newAccommodation ->
-                    scope.launch {
-                        viewModel.insertAccommodation(newAccommodation)
-                        showAddListingDialog = false
+
+
+        if (showAddListingSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showAddListingSheet = false },
+                sheetState = sheetState,
+                containerColor = White
+            ) {
+                AddListingForm(
+                    landlordEmail = user?.email ?: "",
+                    onDismiss = { showAddListingSheet = false },
+                    onConfirm = { newAccommodation ->
+                        scope.launch {
+                            viewModel.insertAccommodation(newAccommodation)
+                            showAddListingSheet = false
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }
@@ -119,8 +174,9 @@ fun LandlordPortalScreen(
 fun LandlordAccommodationCard(accommodation: Accommodation) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Vanilla),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(16.dp)
     ) {
         Row(
             modifier = Modifier
@@ -145,38 +201,32 @@ fun LandlordAccommodationCard(accommodation: Accommodation) {
                     text = accommodation.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Brown,
+                    color = Black,
                     maxLines = 1
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, size = 16.dp, tint = Brown.copy(alpha = 0.6f))
+                    Icon(Icons.Default.LocationOn, tint = Black, contentDescription = "Map icon")
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = accommodation.location, style = MaterialTheme.typography.bodySmall, color = Brown.copy(alpha = 0.6f))
+                    Text(
+                        text = accommodation.location,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Black
+                    )
                 }
                 Text(
-                    text = "P${accommodation.price}",
+                    text = "P${accommodation.price.toInt()}/per month",
                     style = MaterialTheme.typography.titleSmall,
-                    color = Brown,
-                    fontWeight = FontWeight.SemiBold
+                    color = Black,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
     }
 }
 
-@Composable
-private fun Icon(icon: androidx.compose.ui.graphics.vector.ImageVector, contentDescription: String?, size: androidx.compose.ui.unit.Dp, tint: androidx.compose.ui.graphics.Color) {
-    Icon(
-        imageVector = icon,
-        contentDescription = contentDescription,
-        modifier = Modifier.size(size),
-        tint = tint
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddListingDialog(
+fun AddListingForm(
     landlordEmail: String,
     onDismiss: () -> Unit,
     onConfirm: (Accommodation) -> Unit
@@ -187,55 +237,99 @@ fun AddListingDialog(
     var description by remember { mutableStateOf("") }
     var imageUrl by remember { mutableStateOf("https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg") }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Add New Listing", color = Brown, fontWeight = FontWeight.Bold) },
-        containerColor = Vanilla,
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 32.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            "Add New Listing",
+            color = Black,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = { Text("Title", color = Black) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black
+            )
+        )
+
+        OutlinedTextField(
+            value = location,
+            onValueChange = { location = it },
+            label = { Text("Location", color = Black) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black
+            )
+        )
+
+        OutlinedTextField(
+            value = price,
+            onValueChange = { price = it },
+            label = { Text("Price (P/month)", color = Black) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black
+            )
+        )
+
+        OutlinedTextField(
+            value = description,
+            onValueChange = { description = it },
+            label = { Text("Description", color = Black) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(120.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black
+            )
+        )
+
+        OutlinedTextField(
+            value = imageUrl,
+            onValueChange = { imageUrl = it },
+            label = { Text("Image URL", color = Black) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black
+            )
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Blue)
             ) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Title") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brown, focusedTextColor = Brown, unfocusedBorderColor = Brown.copy(alpha = 0.3f))
-                )
-                OutlinedTextField(
-                    value = location,
-                    onValueChange = { location = it },
-                    label = { Text("Location") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brown, focusedTextColor = Brown, unfocusedBorderColor = Brown.copy(alpha = 0.3f))
-                )
-                OutlinedTextField(
-                    value = price,
-                    onValueChange = { price = it },
-                    label = { Text("Price (P)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brown, focusedTextColor = Brown, unfocusedBorderColor = Brown.copy(alpha = 0.3f))
-                )
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text("Description") },
-                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brown, focusedTextColor = Brown, unfocusedBorderColor = Brown.copy(alpha = 0.3f))
-                )
-                OutlinedTextField(
-                    value = imageUrl,
-                    onValueChange = { imageUrl = it },
-                    label = { Text("Image URL") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brown, focusedTextColor = Brown, unfocusedBorderColor = Brown.copy(alpha = 0.3f))
-                )
+                Text("Cancel")
             }
-        },
-        confirmButton = {
             Button(
                 onClick = {
                     val priceDouble = price.toDoubleOrNull() ?: 0.0
@@ -251,15 +345,15 @@ fun AddListingDialog(
                         )
                     )
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Brown, contentColor = Vanilla)
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Blue,
+                    contentColor = White
+                ),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Post Listing")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Brown)
+                Text("Post Listing", fontWeight = FontWeight.Bold)
             }
         }
-    )
+    }
 }

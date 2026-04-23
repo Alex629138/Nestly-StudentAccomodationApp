@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.studentaccomodationapp.data.Accommodation
 import com.example.studentaccomodationapp.data.AccommodationRepository
 import com.example.studentaccomodationapp.data.AuthRepository
+import com.example.studentaccomodationapp.data.Message
+import com.example.studentaccomodationapp.data.MessageRepository
 import com.example.studentaccomodationapp.data.User
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -14,7 +16,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccommodationViewModel(
     private val repository: AccommodationRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val messageRepository: MessageRepository
 ) : ViewModel() {
 
     private val _currentUser = MutableStateFlow<User?>(null)
@@ -73,6 +76,18 @@ class AccommodationViewModel(
         _currentUser.value = null
     }
 
+    fun getMessagesForAccommodation(accommodationId: Int, userEmail: String) = messageRepository.getMessagesForAccommodation(accommodationId, userEmail)
+
+    fun getAllMessagesForUser(email: String) = messageRepository.getMessagesForUser(email)
+
+    fun getMessagesForAccommodationAll(accommodationId: Int) = messageRepository.getMessagesForAccommodationAll(accommodationId)
+
+    fun sendMessage(message: Message) {
+        viewModelScope.launch {
+            messageRepository.sendMessage(message)
+        }
+    }
+
     fun seedDatabase() {
         viewModelScope.launch {
             val sampleData = listOf(
@@ -111,12 +126,13 @@ class AccommodationViewModel(
 
 class AccommodationViewModelFactory(
     private val repository: AccommodationRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val messageRepository: MessageRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(AccommodationViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return AccommodationViewModel(repository, authRepository) as T
+            return AccommodationViewModel(repository, authRepository, messageRepository) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

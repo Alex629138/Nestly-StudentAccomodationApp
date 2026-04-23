@@ -14,9 +14,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.StudentAccomodationApp">
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.studentaccomodationapp.MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:theme="@style/Theme.StudentAccomodationApp">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

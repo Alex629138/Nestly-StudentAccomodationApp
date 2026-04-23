@@ -1,13 +1,18 @@
 package com.example.studentaccomodationapp.ui
 
+import android.widget.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.twotone.Email
+import androidx.compose.material.icons.twotone.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,7 +21,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.studentaccomodationapp.data.Accommodation
 import com.example.studentaccomodationapp.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,10 +28,12 @@ import com.example.studentaccomodationapp.ui.theme.*
 fun AccommodationDetailScreen(
     accommodationId: Int,
     viewModel: AccommodationViewModel,
+    currentUserEmail: String,
+    onChatClick: (Int, String, String) -> Unit,
     onBackClick: () -> Unit
 ) {
-    var accommodation by remember { 
-        mutableStateOf(viewModel.getAccommodationFromCache(accommodationId)) 
+    var accommodation by remember {
+        mutableStateOf(viewModel.getAccommodationFromCache(accommodationId))
     }
 
     LaunchedEffect(accommodationId) {
@@ -39,146 +45,128 @@ fun AccommodationDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Property Details", color = Brown, fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        "Property Details",
+                        color = Black,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack, 
+                            Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = Brown
+                            tint = Blue
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Vanilla
+                    containerColor = White
                 )
             )
-        }
-    ) { padding ->
-        accommodation?.let { item ->
+        },
+        containerColor = White
+    ) {padding -> accommodation?.let { item ->
             Column(
                 modifier = Modifier
-                    .padding(padding)
                     .fillMaxSize()
+                    .padding(16.dp)
                     .verticalScroll(rememberScrollState())
-                    .background(color = Vanilla)
+                    .background(White),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                AsyncImage(
-                    model = item.imageUrl,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp),
-                    contentScale = ContentScale.Crop
-                )
-                
-                Column(modifier = Modifier.padding(24.dp)) {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Brown
-                    )
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = Brown.copy(alpha = 0.6f)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = item.location,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Brown.copy(alpha = 0.6f)
-                        )
-                    }
 
-                    Spacer(modifier = Modifier.height(24.dp))
-                    
-                    Text(
-                        text = "P${item.price}",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = Brown,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "per month",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Brown.copy(alpha = 0.6f)
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
-                    
-                    Text(
-                        text = "About this property",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Brown
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = item.description,
-                        style = MaterialTheme.typography.bodyLarge,
-                        lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified,
-                        color = Brown.copy(alpha = 0.8f)
-                    )
-
-                    Spacer(modifier = Modifier.height(40.dp))
-                    
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Brown),
-                        shape = MaterialTheme.shapes.large
-                    ) {
-                        Column(modifier = Modifier.padding(20.dp)) {
-                            Text(
-                                text = "Contact Information",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Vanilla
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Email,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = Vanilla.copy(alpha = 0.8f)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = item.contactInfo, 
-                                    color = Vanilla,
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                        }
-                    }
-                    
-                    Spacer(modifier = Modifier.height(32.dp))
-                    
-                    Button(
-                        onClick = { /* Handle contact action */ },
+                Column(verticalArrangement = Arrangement.SpaceAround){
+                    AsyncImage(
+                        model = item.imageUrl,
+                        contentDescription = null,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Brown,
-                            contentColor = Vanilla
-                        ),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Text("Send Inquiry", style = MaterialTheme.typography.titleMedium)
-                    }
+                            .height(350.dp),
+                        contentScale = ContentScale.FillHeight
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Column(modifier = Modifier.padding(0.dp)) {
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Black
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.TwoTone.LocationOn, tint = Blue, contentDescription = "Location Icon", modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text(
+                                text = item.location,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Black
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Text(
+                            text = "P${item.price.toInt()}/mo",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Black,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Text(
+                            text = "About this property",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Black
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Text(
+                            text = item.description,
+                            style = MaterialTheme.typography.titleMedium,
+                            lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified,
+                            color = Black
+                        )
                 }
+
+                }
+                    Button(
+                        onClick = {
+                            onChatClick(accommodationId, item.title, item.contactInfo)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Blue,
+                            contentColor = White
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.TwoTone.Email, "Email icon")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Contact Landlord",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
             }
         } ?: run {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Brown)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Black),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Black)
             }
         }
     }
