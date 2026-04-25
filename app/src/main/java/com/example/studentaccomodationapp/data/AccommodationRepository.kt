@@ -18,6 +18,22 @@ class AccommodationRepository(private val accommodationDao: AccommodationDao) {
         return accommodationDao.getAccommodationsByLandlord(email)
     }
 
+    fun getFeaturedAccommodations(): Flow<List<Accommodation>> {
+        return accommodationDao.getFeaturedAccommodations()
+    }
+
+    fun getSavedAccommodations(): Flow<List<Accommodation>> {
+        return accommodationDao.getSavedAccommodations()
+    }
+
+    fun getAccommodationsByCategory(category: String): Flow<List<Accommodation>> {
+        return accommodationDao.getAccommodationsByCategory(category)
+    }
+
+    suspend fun updateSavedStatus(id: Int, isSaved: Boolean) {
+        accommodationDao.updateSavedStatus(id, isSaved)
+    }
+
     suspend fun insertAll(accommodations: List<Accommodation>) {
         accommodationDao.insertAll(accommodations)
     }

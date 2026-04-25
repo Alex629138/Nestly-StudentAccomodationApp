@@ -20,6 +20,18 @@ interface AccommodationDao {
     @Query("SELECT * FROM accommodations WHERE landlordEmail = :email")
     fun getAccommodationsByLandlord(email: String): Flow<List<Accommodation>>
 
+    @Query("SELECT * FROM accommodations WHERE isFeatured = 1")
+    fun getFeaturedAccommodations(): Flow<List<Accommodation>>
+
+    @Query("SELECT * FROM accommodations WHERE isSaved = 1")
+    fun getSavedAccommodations(): Flow<List<Accommodation>>
+
+    @Query("SELECT * FROM accommodations WHERE category = :category")
+    fun getAccommodationsByCategory(category: String): Flow<List<Accommodation>>
+
+    @Query("UPDATE accommodations SET isSaved = :isSaved WHERE id = :id")
+    suspend fun updateSavedStatus(id: Int, isSaved: Boolean)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(accommodations: List<Accommodation>)
 }

@@ -4,10 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -20,7 +25,7 @@ import com.example.studentaccomodationapp.data.AuthRepository
 import com.example.studentaccomodationapp.data.MessageRepository
 import com.example.studentaccomodationapp.ui.*
 import com.example.studentaccomodationapp.ui.theme.StudentAccomodationAppTheme
-import com.example.studentaccomodationapp.ui.theme.ThemeManager
+import com.example.studentaccomodationapp.ui.theme.White
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,9 +42,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: AccommodationViewModel = viewModel(factory = viewModelFactory)
             
-            // Seed database if empty
             LaunchedEffect(Unit) {
                 viewModel.seedDatabase()
+                viewModel.loadAccommodations()
+                viewModel.loadFeatured()
+                viewModel.loadSaved()
             }
             
             StudentAccomodationAppTheme {
@@ -55,12 +62,14 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
     val currentUser by viewModel.currentUser.collectAsState()
     val currentUserEmail = currentUser?.email ?: ""
 
+    var bottomTabRoute by remember { mutableStateOf<String?>("home") }
+
     NavHost(navController = navController, startDestination = "login") {
         composable("login") {
             LoginScreen(
                 viewModel = viewModel,
                 onLoginSuccess = { user ->
-                    val destination = if (user.role == "STUDENT") "student_portal" else "landlord_portal"
+                    val destination = if (user.role == "STUDENT") "main" else "landlord_portal"
                     navController.navigate(destination) {
                         popUpTo("login") { inclusive = true }
                     }
@@ -75,16 +84,23 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
                 onNavigateToLogin = { navController.popBackStack() }
             )
         }
-        composable("student_portal") {
-            AccommodationListScreen(
+        composable("main") {
+            MainScreen(
                 viewModel = viewModel,
+                currentRoute = bottomTabRoute,
+                onTabNavigate = { route ->
+                    bottomTabRoute = route
+                },
                 onAccommodationClick = { id ->
                     navController.navigate("details/$id")
+                },
+                onMessageClick = { accId, title, email ->
+                    navController.navigate("chat/$accId/${java.net.URLEncoder.encode(title, "UTF-8")}/${java.net.URLEncoder.encode(email, "UTF-8")}")
                 },
                 onLogout = {
                     viewModel.logout()
                     navController.navigate("login") {
-                        popUpTo("student_portal") { inclusive = true }
+                        popUpTo("main") { inclusive = true }
                     }
                 }
             )
@@ -148,5 +164,57 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
                 onBackClick = { navController.popBackStack() }
             )
         }
+    }
+}
+
+@Composable
+fun MainScreen(
+    viewModel: AccommodationViewModel,
+    currentRoute: String?,
+    onTabNavigate: (String) -> Unit,
+    onAccommodationClick: (Int) -> Unit,
+    onMessageClick: (Int, String, String) -> Unit,
+    onLogout: () -> Unit
+) {
+    when (currentRoute) {
+        "home" -> AccommodationListScreen(
+            viewModel = viewModel,
+            onAccommodationClick = onAccommodationClick,
+            onLogout = onLogout,
+            showBottomBar = true,
+            currentRoute = currentRoute,
+            onTabNavigate = onTabNavigate
+        )
+        "saved" -> SavedScreen(
+            viewModel = viewModel,
+            onAccommodationClick = onAccommodationClick,
+            onLogout = onLogout,
+            currentRoute = currentRoute,
+            onTabNavigate = onTabNavigate,
+            modifier = Modifier.fillMaxSize()
+        )
+        "messages" -> MessagesTabScreen(
+            viewModel = viewModel,
+            currentUserEmail = viewModel.currentUser.value?.email ?: "",
+            onMessageClick = onMessageClick,
+            currentRoute = currentRoute,
+            onTabNavigate = onTabNavigate,
+            modifier = Modifier.fillMaxSize()
+        )
+        "profile" -> ProfileScreen(
+            viewModel = viewModel,
+            onLogout = onLogout,
+            currentRoute = currentRoute,
+            onTabNavigate = onTabNavigate,
+            modifier = Modifier.fillMaxSize()
+        )
+        else -> AccommodationListScreen(
+            viewModel = viewModel,
+            onAccommodationClick = onAccommodationClick,
+            onLogout = onLogout,
+            showBottomBar = true,
+            currentRoute = currentRoute,
+            onTabNavigate = onTabNavigate
+        )
     }
 }

@@ -26,15 +26,53 @@ class AccommodationViewModel(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery
 
-    val accommodations: StateFlow<List<Accommodation>> = _searchQuery
-        .flatMapLatest { query ->
-            if (query.isEmpty()) {
-                repository.allAccommodations
-            } else {
-                repository.searchAccommodations(query)
+    private val _selectedCategory = MutableStateFlow("All")
+    val selectedCategory: StateFlow<String> = _selectedCategory
+
+    private val _accommodations = MutableStateFlow<List<Accommodation>>(emptyList())
+    val accommodations: StateFlow<List<Accommodation>> = _accommodations
+
+    private val _featuredAccommodations = MutableStateFlow<List<Accommodation>>(emptyList())
+    val featuredAccommodations: StateFlow<List<Accommodation>> = _featuredAccommodations
+
+    private val _savedAccommodations = MutableStateFlow<List<Accommodation>>(emptyList())
+    val savedAccommodations: StateFlow<List<Accommodation>> = _savedAccommodations
+
+    fun loadAccommodations() {
+        viewModelScope.launch {
+            try {
+                val category = _selectedCategory.value
+                val list = if (category == "All") {
+                    repository.allAccommodations.first()
+                } else {
+                    repository.getAccommodationsByCategory(category).first()
+                }
+                _accommodations.value = list
+            } catch (e: Exception) {
+                _accommodations.value = emptyList()
             }
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }
+
+    fun loadFeatured() {
+        viewModelScope.launch {
+            try {
+                _featuredAccommodations.value = repository.getFeaturedAccommodations().first()
+            } catch (e: Exception) {
+                _featuredAccommodations.value = emptyList()
+            }
+        }
+    }
+
+    fun loadSaved() {
+        viewModelScope.launch {
+            try {
+                _savedAccommodations.value = repository.getSavedAccommodations().first()
+            } catch (e: Exception) {
+                _savedAccommodations.value = emptyList()
+            }
+        }
+    }
 
     val landlordAccommodations: StateFlow<List<Accommodation>> = _currentUser
         .flatMapLatest { user ->
@@ -48,6 +86,21 @@ class AccommodationViewModel(
 
     fun updateSearchQuery(query: String) {
         _searchQuery.value = query
+        loadAccommodations()
+    }
+
+    fun updateSelectedCategory(category: String) {
+        _selectedCategory.value = category
+        loadAccommodations()
+    }
+
+    fun toggleSaved(accommodationId: Int) {
+        viewModelScope.launch {
+            val acc = repository.getAccommodationById(accommodationId)
+            acc?.let {
+                repository.updateSavedStatus(accommodationId, !it.isSaved)
+            }
+        }
     }
 
     fun getAccommodationFromCache(id: Int): Accommodation? {
@@ -94,32 +147,68 @@ class AccommodationViewModel(
                 Accommodation(
                     id = 1,
                     title = "Modern Studio near University",
-                    description = "A beautiful and modern studio apartment just 5 minutes walk from the main campus. Includes high-speed internet and all utilities.",
+                    description = "A beautiful and modern studio apartment just 5 minutes walk from the main campus.",
                     price = 850.00,
                     location = "Downtown",
                     imageUrl = "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg",
-                    contactInfo = "landlord@example.com"
+                    contactInfo = "landlord@example.com",
+                    category = "Apartment",
+                    isFeatured = true,
+                    isSaved = false
                 ),
                 Accommodation(
                     id = 2,
                     title = "Cozy Shared House",
-                    description = "Single room in a 4-bedroom shared house. Friendly student environment, large kitchen, and garden.",
+                    description = "Single room in a 4-bedroom shared house.",
                     price = 500.00,
                     location = "Westside",
                     imageUrl = "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg",
-                    contactInfo = "info@sharedhouse.com"
+                    contactInfo = "info@sharedhouse.com",
+                    category = "House",
+                    isFeatured = true,
+                    isSaved = false
                 ),
                 Accommodation(
                     id = 3,
                     title = "Luxury Apartment with Gym",
-                    description = "Full 1-bedroom apartment in a luxury building. Residents have access to a private gym and rooftop terrace.",
+                    description = "Full 1-bedroom apartment in a luxury building.",
                     price = 1200.00,
                     location = "Riverside",
                     imageUrl = "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg",
-                    contactInfo = "management@luxuryapartments.com"
+                    contactInfo = "management@luxuryapartments.com",
+                    category = "Apartment",
+                    isFeatured = false,
+                    isSaved = false
+                ),
+                Accommodation(
+                    id = 4,
+                    title = "Private Room in Student House",
+                    description = "Furnished private room in a shared student house.",
+                    price = 450.00,
+                    location = "University District",
+                    imageUrl = "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg",
+                    contactInfo = "studentliving@example.com",
+                    category = "Room",
+                    isFeatured = true,
+                    isSaved = false
+                ),
+                Accommodation(
+                    id = 5,
+                    title = "Family House with Garden",
+                    description = "3-bedroom house perfect for families.",
+                    price = 1500.00,
+                    location = "Suburbs",
+                    imageUrl = "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg",
+                    contactInfo = "familyhomes@example.com",
+                    category = "House",
+                    isFeatured = false,
+                    isSaved = false
                 )
             )
             repository.insertAll(sampleData)
+            loadAccommodations()
+            loadFeatured()
+            loadSaved()
         }
     }
 }

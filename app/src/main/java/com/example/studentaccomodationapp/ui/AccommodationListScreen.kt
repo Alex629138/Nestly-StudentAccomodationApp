@@ -19,6 +19,7 @@ import androidx.compose.material.icons.twotone.ExitToApp
 import androidx.compose.material.icons.twotone.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,10 +37,15 @@ import com.example.studentaccomodationapp.ui.theme.*
 fun AccommodationListScreen(
     viewModel: AccommodationViewModel,
     onAccommodationClick: (Int) -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    showBottomBar: Boolean = false,
+    currentRoute: String? = null,
+    onTabNavigate: ((String) -> Unit)? = null
 ) {
     val accommodations by viewModel.accommodations.collectAsState()
+    val featuredAccommodations by viewModel.featuredAccommodations.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+    val selectedCategory by viewModel.selectedCategory.collectAsState()
     val user by viewModel.currentUser.collectAsState()
 
     Scaffold(
@@ -67,7 +73,6 @@ fun AccommodationListScreen(
                         Icon(
                             Icons.AutoMirrored.TwoTone.ExitToApp,
                             contentDescription = "Logout",
-                            tint = Blue
                         )
                     }
                 },
@@ -75,6 +80,14 @@ fun AccommodationListScreen(
                     containerColor = White
                 )
             )
+        },
+        bottomBar = {
+            if (showBottomBar) {
+                BottomNavigationBar(
+                    currentRoute = currentRoute,
+                    onNavigate = { onTabNavigate?.invoke(it) }
+                )
+            }
         },
         containerColor = White
     ) { padding ->
@@ -88,7 +101,7 @@ fun AccommodationListScreen(
                 onValueChange = { viewModel.updateSearchQuery(it) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .height(48.dp),
                 placeholder = {
                     Text(
@@ -116,9 +129,24 @@ fun AccommodationListScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+
+                item {
+                    FeaturedSlider(
+                        accommodations = featuredAccommodations,
+                        onAccommodationClick = onAccommodationClick,
+                        onSaveClick = { viewModel.toggleSaved(it) }
+                    )
+                }
+                item {
+                    FilterPills(
+                        selectedCategory = selectedCategory,
+                        onCategorySelected = { viewModel.updateSelectedCategory(it) }
+                    )
+                }
+
                 items(accommodations) { accommodation ->
                     AccommodationCard(
                         accommodation = accommodation,
@@ -138,7 +166,6 @@ fun AccommodationCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-//            .clickable { onClick() }
     ) {
         Column {
             AsyncImage(
