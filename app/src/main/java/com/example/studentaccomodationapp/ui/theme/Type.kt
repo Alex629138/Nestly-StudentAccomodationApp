@@ -9,22 +9,32 @@ import androidx.compose.ui.unit.sp
 import com.example.studentaccomodationapp.R
 
 val hostGroteskFont = FontFamily(Font(R.font.hostgrotesk))
-val instrumentSansFont = FontFamily(Font(R.font.instrumentsans))
+val neueMontreal = FontFamily(Font(R.font.neuemontreal))
+val neueMontrealMedium = FontFamily(Font(R.font.neuemontrealmedium))
 
 val Typography = Typography(
+    //Logo and large text
+    displayLarge = TextStyle(
+        fontFamily = neueMontrealMedium,
+        fontWeight = FontWeight.Normal,
+        fontSize = 40.sp,
+        lineHeight = 48.sp,
+        letterSpacing = 0.sp
+    ),
+    //Helper text, slogan, description
+    displaySmall = TextStyle(
+        fontFamily = neueMontreal,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 40.sp,
+        letterSpacing = 0.sp
+    ),
     bodyLarge = TextStyle(
         fontFamily = hostGroteskFont,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.8.sp
-    ),
-    displaySmall = TextStyle(
-        fontFamily = hostGroteskFont,
-        fontWeight = FontWeight.Bold,
-        fontSize = 38.sp,
-        lineHeight = 40.sp,
-        letterSpacing = 0.sp
     ),
     titleLarge = TextStyle(
         fontFamily = hostGroteskFont,

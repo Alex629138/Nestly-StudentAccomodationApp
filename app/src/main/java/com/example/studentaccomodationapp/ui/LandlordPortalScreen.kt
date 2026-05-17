@@ -128,20 +128,41 @@ fun LandlordPortalScreen(
                     }
                 }
             } else {
-                Text(
-                    text = "My Listings",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Black,
-                    fontWeight = FontWeight.Bold
-                )
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 80.dp, start = 16.dp, end = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(myListings) { accommodation ->
-                        LandlordAccommodationCard(accommodation)
+                Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = "My Listings",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Black,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Button(
+                        onClick = { showAddListingSheet = true },
+                        modifier = Modifier.height(48.dp)
+                            .fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Blue,
+                            contentColor = White
+                        ),
+                    ) {
+                        Icon(Icons.TwoTone.Add, "Add listing")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Add new listing",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 80.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(myListings) { accommodation ->
+                            LandlordAccommodationCard(accommodation)
+                        }
+
                     }
                 }
             }
@@ -172,11 +193,8 @@ fun LandlordPortalScreen(
 
 @Composable
 fun LandlordAccommodationCard(accommodation: Accommodation) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier = Modifier.fillMaxWidth().background(White)
     ) {
         Row(
             modifier = Modifier
@@ -193,23 +211,23 @@ fun LandlordAccommodationCard(accommodation: Accommodation) {
             )
             Column(
                 modifier = Modifier
-                    .padding(12.dp)
+                    .padding(horizontal = 12.dp)
                     .fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = accommodation.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = Black,
                     maxLines = 1
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, tint = Black, contentDescription = "Map icon")
+                    Icon(Icons.Default.LocationOn, tint = Black, contentDescription = "Map icon", modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = accommodation.location,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.titleSmall,
                         color = Black
                     )
                 }

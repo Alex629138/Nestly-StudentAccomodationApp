@@ -1,5 +1,7 @@
 package com.example.studentaccomodationapp.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,75 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studentaccomodationapp.data.Accommodation
 import com.example.studentaccomodationapp.ui.theme.Blue
 import com.example.studentaccomodationapp.ui.theme.White
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SavedScreen(
-    viewModel: AccommodationViewModel,
-    onAccommodationClick: (Int) -> Unit,
-    onLogout: () -> Unit,
-    currentRoute: String?,
-    onTabNavigate: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val savedAccommodations by viewModel.savedAccommodations.collectAsState()
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        "Saved Accommodations",
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = White
-                )
-            )
-        },
-        bottomBar = {
-            BottomNavigationBar(
-                currentRoute = currentRoute,
-                onNavigate = onTabNavigate
-            )
-        },
-        containerColor = White
-    ) { padding ->
-        if (savedAccommodations.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "No saved accommodations yet",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                items(savedAccommodations) { accommodation ->
-                    AccommodationCard(
-                        accommodation = accommodation,
-                        onClick = { onAccommodationClick(accommodation.id) }
-                    )
-                }
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,22 +50,23 @@ fun MessagesTabScreen(
         containerColor = White
     ) { padding ->
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .padding(padding),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    "No messages yet",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    "Messages",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Blue,
+                    fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "Start a conversation from a property listing",
+                    "Go to a property and start a conversation",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = Blue.copy(alpha = 0.7f)
                 )
             }
         }
@@ -171,7 +107,7 @@ fun ProfileScreen(
         containerColor = White
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp),
@@ -180,41 +116,58 @@ fun ProfileScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = White)
+                colors = CardDefaults.cardColors(containerColor = Blue.copy(alpha = 0.1f))
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(80.dp)
+                            .background(Blue, RoundedCornerShape(40.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = user?.firstName?.take(1)?.uppercase() ?: "?",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = user?.firstName ?: "User",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
+                        text = "${user?.firstName ?: ""} ${user?.lastName ?: ""}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Blue
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = user?.email ?: "",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Blue.copy(alpha = 0.7f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Role: ${user?.role ?: "Student"}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Blue
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Blue,
+                        modifier = Modifier
+                            .background(Blue.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            Button(
+            OutlinedButton(
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Blue),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Logout")
+                Text("Logout", fontWeight = FontWeight.Bold)
             }
         }
     }

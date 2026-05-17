@@ -29,9 +29,7 @@ class AuthRepository(private val userDao: UserDao) {
 
     suspend fun login(email: String, password: String): Result<User> {
         val user = userDao.getUserByEmail(email)
-        if (user == null) {
-            return Result.failure(Exception("Invalid email or password"))
-        }
+            ?: return Result.failure(Exception("Invalid email or password"))
 
         return if (BCrypt.checkpw(password, user.passwordHash)) {
             Result.success(user)

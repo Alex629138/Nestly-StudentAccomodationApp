@@ -23,6 +23,7 @@ import com.example.studentaccomodationapp.data.AppDatabase
 import com.example.studentaccomodationapp.data.AccommodationRepository
 import com.example.studentaccomodationapp.data.AuthRepository
 import com.example.studentaccomodationapp.data.MessageRepository
+import com.example.studentaccomodationapp.data.ReservationRepository
 import com.example.studentaccomodationapp.ui.*
 import com.example.studentaccomodationapp.ui.theme.StudentAccomodationAppTheme
 import com.example.studentaccomodationapp.ui.theme.White
@@ -31,12 +32,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        val database = AppDatabase.getDatabase(applicationContext)
+val database = AppDatabase.getDatabase(applicationContext)
         val repository = AccommodationRepository(database.accommodationDao())
         val authRepository = AuthRepository(database.userDao())
         val messageRepository = MessageRepository(database.messageDao())
-        
-        val viewModelFactory = AccommodationViewModelFactory(repository, authRepository, messageRepository)
+        val reservationRepository = ReservationRepository(database.reservationDao())
+
+        val viewModelFactory = AccommodationViewModelFactory(repository, authRepository, messageRepository, reservationRepository)
 
         enableEdgeToEdge()
         setContent {
@@ -185,14 +187,6 @@ fun MainScreen(
             currentRoute = currentRoute,
             onTabNavigate = onTabNavigate
         )
-        "saved" -> SavedScreen(
-            viewModel = viewModel,
-            onAccommodationClick = onAccommodationClick,
-            onLogout = onLogout,
-            currentRoute = currentRoute,
-            onTabNavigate = onTabNavigate,
-            modifier = Modifier.fillMaxSize()
-        )
         "messages" -> MessagesTabScreen(
             viewModel = viewModel,
             currentUserEmail = viewModel.currentUser.value?.email ?: "",
@@ -201,13 +195,21 @@ fun MainScreen(
             onTabNavigate = onTabNavigate,
             modifier = Modifier.fillMaxSize()
         )
-        "profile" -> ProfileScreen(
-            viewModel = viewModel,
-            onLogout = onLogout,
-            currentRoute = currentRoute,
-            onTabNavigate = onTabNavigate,
-            modifier = Modifier.fillMaxSize()
-        )
+"profile" -> ProfileScreen(
+                viewModel = viewModel,
+                onLogout = onLogout,
+                currentRoute = currentRoute,
+                onTabNavigate = onTabNavigate,
+                modifier = Modifier.fillMaxSize()
+            )
+            "reservations" -> ReservationsScreen(
+                viewModel = viewModel,
+                currentUserEmail = viewModel.currentUser.value?.email ?: "",
+                showBottomBar = true,
+                currentRoute = currentRoute,
+                onTabNavigate = onTabNavigate,
+                onBackClick = { }
+            )
         else -> AccommodationListScreen(
             viewModel = viewModel,
             onAccommodationClick = onAccommodationClick,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.twotone.AccountCircle
 import androidx.compose.material.icons.twotone.Email
 import androidx.compose.material.icons.twotone.Lock
@@ -42,7 +43,7 @@ fun LoginScreen(
         ) {
             Text(
                 text = "Welcome to Nestly!",
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displayLarge,
                 color = Black,
                 fontWeight = FontWeight.Bold
             )
@@ -72,7 +73,6 @@ fun LoginScreen(
                 textStyle = MaterialTheme.typography.titleSmall,
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
-                leadingIcon = { Icon(Icons.TwoTone.Email, contentDescription = "Email field icon", tint = Blue) },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Black,
                     unfocusedTextColor = Black,
@@ -102,7 +102,6 @@ fun LoginScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
-                leadingIcon = {Icon(Icons.TwoTone.Lock, contentDescription = "Password field icon", tint = Blue)},
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Black,
                     unfocusedTextColor = Black,
@@ -167,7 +166,7 @@ fun LoginScreen(
                 ),
                 shape = RoundedCornerShape(12.dp)
             ){
-                Icon(Icons.TwoTone.AccountCircle, contentDescription = "Create account with google", tint = Blue)
+                Icon(Icons.Filled.Person, contentDescription = "Create account with google", tint = Black)
                 Text(
                     "Login with Google",
                     style = MaterialTheme.typography.titleMedium,

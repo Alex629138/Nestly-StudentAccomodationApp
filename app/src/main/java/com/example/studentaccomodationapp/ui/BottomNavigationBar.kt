@@ -1,12 +1,12 @@
 package com.example.studentaccomodationapp.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
@@ -25,7 +25,7 @@ enum class BottomNavItem(
     val unselectedIcon: ImageVector
 ) {
     Home("home", "Home", Icons.Filled.Home, Icons.Outlined.Home),
-    Saved("saved", "Saved", Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+    Reservations("reservations", "Reservations", Icons.Filled.DateRange, Icons.Outlined.DateRange),
     Messages("messages", "Messages", Icons.Filled.Email, Icons.Outlined.Email),
     Profile("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person)
 }

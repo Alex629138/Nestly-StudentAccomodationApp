@@ -127,7 +127,7 @@ fun AccommodationListScreen(
                 singleLine = true
             )
 
-            LazyColumn(
+LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -190,9 +190,6 @@ fun AccommodationCard(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()){
-
-//                  LOCATION ROW
-
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.TwoTone.LocationOn, "Location Icon", tint = Blue,
                         modifier = Modifier.size(14.dp))
@@ -203,8 +200,6 @@ fun AccommodationCard(
                             color = Black
                         )
                     }
-
-//                    PRICE ROW
 
                     Text(
                         text = "P${accommodation.price.toInt()}/per month",
