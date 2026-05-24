@@ -12,16 +12,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.twotone.Email
-import androidx.compose.material.icons.twotone.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -112,7 +109,8 @@ fun AccommodationDetailScreen(
                         contentDescription = null,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(350.dp),
+                            .height(280.dp)
+                            .clip(RoundedCornerShape(12.dp)),
                         contentScale = ContentScale.FillHeight
                     )
 
@@ -128,24 +126,18 @@ fun AccommodationDetailScreen(
 
                         Spacer(modifier = Modifier.height(20.dp))
 
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.TwoTone.LocationOn, tint = Blue, contentDescription = "Location Icon", modifier = Modifier.size(14.dp))
-                            Spacer(modifier = Modifier.width(3.dp))
-                            Text(
-                                text = item.location,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Black
-                            )
-                        }
+                        Text(
+                            text = "Location: ${item.location}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Black
+                        )
 
                         Spacer(modifier = Modifier.height(20.dp))
 
                         Text(
-                            text = "P${item.price.toInt()}/mo",
-                            style = MaterialTheme.typography.titleLarge,
+                            text = "Price: P${item.price.toInt()} per month",
+                            style = MaterialTheme.typography.titleMedium,
                             color = Black,
-                            fontWeight = FontWeight.Bold
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -156,7 +148,7 @@ fun AccommodationDetailScreen(
                             fontWeight = FontWeight.Bold,
                             color = Black
                         )
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = item.description,
                             style = MaterialTheme.typography.titleMedium,
@@ -179,16 +171,14 @@ fun AccommodationDetailScreen(
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.TwoTone.Email, "Email icon")
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "Contact Landlord",
+                        "Contact",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 if (isReserved) {
                     Button(
@@ -228,7 +218,7 @@ fun AccommodationDetailScreen(
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            "Reserve This Property",
+                            "Reserve",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

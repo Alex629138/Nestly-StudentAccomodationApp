@@ -19,7 +19,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Normal,
         fontSize = 40.sp,
         lineHeight = 48.sp,
-        letterSpacing = 0.sp
+        letterSpacing = (-0.5).sp
     ),
     //Helper text, slogan, description
     displaySmall = TextStyle(
@@ -29,43 +29,35 @@ val Typography = Typography(
         lineHeight = 40.sp,
         letterSpacing = 0.sp
     ),
-    bodyLarge = TextStyle(
-        fontFamily = hostGroteskFont,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.8.sp
-    ),
+    // For house titles
     titleLarge = TextStyle(
-        fontFamily = hostGroteskFont,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
+        fontFamily = neueMontrealMedium,
+        fontSize = 22.sp,
     ),
+    // For house subtitles e.g. Description, Location and so on
     titleMedium = TextStyle(
-        fontFamily = hostGroteskFont,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.15.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = hostGroteskFont,
+        fontFamily = neueMontrealMedium,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
+        fontSize = 18.sp,
     ),
-    labelLarge = TextStyle(
-        fontFamily = hostGroteskFont,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = hostGroteskFont,
-        fontWeight = FontWeight.Medium,
+    // For the actual description and location
+    titleSmall = TextStyle(
+        fontFamily = neueMontreal,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.5.sp
+    ),
+    // For input form labels and buttons
+    labelLarge = TextStyle(
+        fontFamily = neueMontreal,
+        fontSize = 16.sp,
+    ),
+    // For placeholders and other text
+    labelMedium = TextStyle(
+        fontFamily = neueMontreal,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp
     ),

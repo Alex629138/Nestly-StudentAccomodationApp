@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -53,17 +54,11 @@ fun AccommodationListScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(
-                            "Nestly",
-                            color = Blue,
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.Bold
-                        )
                         user?.let {
                             Text(
                                 "Welcome back, ${it.firstName}",
                                 color = Black,
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.displaySmall
                             )
                         }
                     }
@@ -101,13 +96,13 @@ fun AccommodationListScreen(
                 onValueChange = { viewModel.updateSearchQuery(it) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = 0.dp)
                     .height(48.dp),
                 placeholder = {
                     Text(
-                        "Search by location or title...",
+                        "Search...",
                         color = Black,
-                        style = MaterialTheme.typography.titleSmall
+                        style = MaterialTheme.typography.labelMedium
                     )
                 },
                 leadingIcon = {
@@ -173,7 +168,8 @@ fun AccommodationCard(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp),
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(12.dp)),
                 contentScale = ContentScale.Crop
             )
 
@@ -182,7 +178,7 @@ fun AccommodationCard(
             Column(modifier = Modifier.background(White).fillMaxWidth()) {
                 Text(
                     text = accommodation.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = Black
                 )
@@ -191,13 +187,14 @@ fun AccommodationCard(
 
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()){
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.TwoTone.LocationOn, "Location Icon", tint = Blue,
-                        modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.LocationOn, "Location Icon", tint = Blue,
+                        modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = accommodation.location,
                             style = MaterialTheme.typography.titleMedium,
-                            color = Black
+                            color = Black,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -222,7 +219,7 @@ fun AccommodationCard(
                 ){
                     Text(
                         text = "View more details",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.labelLarge,
                         color = White,
                         fontWeight = FontWeight.Bold
                     )

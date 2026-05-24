@@ -11,6 +11,7 @@ import androidx.compose.material.icons.twotone.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Login to get started",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.displaySmall,
                 color = Blue,
                 fontWeight = FontWeight.SemiBold
             )
@@ -58,7 +59,7 @@ fun LoginScreen(
 
             Text(
                 text = "Email:",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = Black,
                 modifier = Modifier.padding(bottom = 8.dp),
                 fontWeight = FontWeight.SemiBold
@@ -66,7 +67,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                placeholder = { Text("Enter your email...", style = MaterialTheme.typography.titleSmall) },
+                placeholder = { Text("Enter your email...", style = MaterialTheme.typography.labelMedium) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -86,7 +87,7 @@ fun LoginScreen(
 
             Text(
                 text = "Password:",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = Black,
                 modifier = Modifier.padding(bottom = 8.dp),
                 fontWeight = FontWeight.SemiBold
@@ -94,7 +95,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                placeholder = { Text("Enter your password...", style = MaterialTheme.typography.titleSmall) },
+                placeholder = { Text("Enter your password...", style = MaterialTheme.typography.labelMedium) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -116,8 +117,8 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = Color.Red,
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
 
@@ -148,7 +149,7 @@ fun LoginScreen(
             ) {
                 Text(
                     "Welcome Back",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -166,10 +167,9 @@ fun LoginScreen(
                 ),
                 shape = RoundedCornerShape(12.dp)
             ){
-                Icon(Icons.Filled.Person, contentDescription = "Create account with google", tint = Black)
                 Text(
                     "Login with Google",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     color = Black
                 )
             }
@@ -179,7 +179,7 @@ fun LoginScreen(
             TextButton(onClick = onNavigateToSignup) {
                 Text(
                     "New here? Create an account",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     color = Black
                 )
             }
