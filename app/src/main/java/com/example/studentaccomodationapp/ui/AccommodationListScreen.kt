@@ -18,16 +18,14 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.twotone.ExitToApp
 import androidx.compose.material.icons.twotone.LocationOn
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -49,6 +47,9 @@ fun AccommodationListScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val user by viewModel.currentUser.collectAsState()
+
+    var showFilterSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
 
     Scaffold(
         topBar = {
@@ -85,6 +86,15 @@ fun AccommodationListScreen(
                 )
             }
         },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { showFilterSheet = true },
+                containerColor = Blue,
+                contentColor = White
+            ) {
+                Icon(Icons.Default.Search, contentDescription = "Filter")
+            }
+        },
         containerColor = White
     ) { padding ->
         Column(
@@ -92,43 +102,11 @@ fun AccommodationListScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.updateSearchQuery(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 0.dp)
-                    .height(48.dp),
-                placeholder = {
-                    Text(
-                        "Search...",
-                        color = Black,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = "Search icon",
-                        tint = Blue
-                    )
-                },
-                textStyle = MaterialTheme.typography.titleSmall,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Black,
-                    focusedTextColor = Black,
-                    unfocusedBorderColor = Black
-                ),
-                singleLine = true
-            )
-
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-
                 item {
                     FeaturedSlider(
                         accommodations = featuredAccommodations,
@@ -149,6 +127,143 @@ fun AccommodationListScreen(
                         onClick = { onAccommodationClick(accommodation.id) }
                     )
                 }
+            }
+        }
+        if (showFilterSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showFilterSheet = false },
+                sheetState = sheetState,
+                containerColor = White
+            ) {
+                FilterContent(
+                    onApply = { min, max, bed, bath ->
+                        viewModel.updateFilters(min, max, bed, bath)
+                        showFilterSheet = false
+                    },
+                    onClear = {
+                        viewModel.updateFilters(null, null, null, null)
+                        showFilterSheet = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun FilterContent(
+    onApply: (Double?, Double?, Int?, Int?) -> Unit,
+    onClear: () -> Unit
+) {
+    var minPrice by remember { mutableStateOf("") }
+    var maxPrice by remember { mutableStateOf("") }
+    var bedrooms by remember { mutableStateOf("") }
+    var bathrooms by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            "Filter Accommodations",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = Black
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(
+                value = minPrice,
+                onValueChange = { minPrice = it },
+                label = { Text("Min Price") },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Black,
+                    unfocusedTextColor = Black,
+                    focusedBorderColor = Blue,
+                    unfocusedBorderColor = Black,
+                    focusedLabelColor = Blue,
+                    unfocusedLabelColor = Black
+                )
+            )
+            OutlinedTextField(
+                value = maxPrice,
+                onValueChange = { maxPrice = it },
+                label = { Text("Max Price") },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Black,
+                    unfocusedTextColor = Black,
+                    focusedBorderColor = Blue,
+                    unfocusedBorderColor = Black,
+                    focusedLabelColor = Blue,
+                    unfocusedLabelColor = Black
+                )
+            )
+        }
+
+        OutlinedTextField(
+            value = bedrooms,
+            onValueChange = { bedrooms = it },
+            label = { Text("Min Bedrooms") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Black,
+                unfocusedTextColor = Black,
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black,
+                focusedLabelColor = Blue,
+                unfocusedLabelColor = Black
+            )
+        )
+
+        OutlinedTextField(
+            value = bathrooms,
+            onValueChange = { bathrooms = it },
+            label = { Text("Min Bathrooms") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Black,
+                unfocusedTextColor = Black,
+                focusedBorderColor = Blue,
+                unfocusedBorderColor = Black,
+                focusedLabelColor = Blue,
+                unfocusedLabelColor = Black
+            )
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = onClear,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = Gray),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Clear")
+            }
+            Button(
+                onClick = {
+                    onApply(
+                        minPrice.toDoubleOrNull(),
+                        maxPrice.toDoubleOrNull(),
+                        bedrooms.toIntOrNull(),
+                        bathrooms.toIntOrNull()
+                    )
+                },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = Blue),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Apply")
             }
         }
     }
@@ -196,7 +311,9 @@ fun AccommodationCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Column(modifier = Modifier.background(White).fillMaxWidth()) {
+            Column(modifier = Modifier
+                .background(White)
+                .fillMaxWidth()) {
                 Text(
                     text = accommodation.title,
                     style = MaterialTheme.typography.titleMedium,

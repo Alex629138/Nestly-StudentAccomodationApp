@@ -97,73 +97,81 @@ fun AccommodationDetailScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = White
-    ) { padding -> accommodation?.let { item ->
+    ) { padding ->
+        accommodation?.let { item ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 32.dp)
+                    .padding(padding)
+                    .padding(horizontal = 16.dp)
                     .verticalScroll(rememberScrollState())
-                    .background(White),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .background(White)
             ) {
+                Spacer(modifier = Modifier.height(16.dp))
+                AsyncImage(
+                    model = item.imageUrl,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
 
-                Column(
-                    verticalArrangement = Arrangement.SpaceAround,
-                    modifier = Modifier.padding(vertical = 60.dp)
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Black
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Location: ${item.location}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Black
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Price: P${item.price.toInt()} per month",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Black,
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    AsyncImage(
-                        model = item.imageUrl,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(280.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.FillHeight
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Column(modifier = Modifier.padding(0.dp)) {
-                        Text(
-                            text = item.title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Black
-                        )
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        Text(
-                            text = "Location: ${item.location}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Black
-                        )
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        Text(
-                            text = "Price: P${item.price.toInt()} per month",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Black,
-                        )
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        Text(
-                            text = "About this property",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Black
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = item.description,
-                            style = MaterialTheme.typography.titleMedium,
-                            lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified,
-                            color = Black
-                        )
+                    AmenityIcon(icon = Icons.Default.Home, label = "${item.bedrooms} Bed")
+                    AmenityIcon(icon = Icons.Default.Check, label = "${item.bathrooms} Bath")
+                    if (item.wifi) {
+                        AmenityIcon(icon = Icons.Default.Check, label = "WiFi")
                     }
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = "About this property",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Black
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = item.description,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Black
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
 
                 Button(
                     onClick = {
@@ -179,34 +187,59 @@ fun AccommodationDetailScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        "Contact",
+                        "Contact Landlord",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 if (isReserved) {
-                    Button(
-                        onClick = {},
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        enabled = false,
-                        colors = ButtonDefaults.buttonColors(
-                            disabledContainerColor = Green,
-                            disabledContentColor = White
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Filled.Check, "Reserved")
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Reserved",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                    val reservations by viewModel.getStudentReservations(currentUserEmail).collectAsState(initial = emptyList())
+                    val currentReservation = reservations.find { it.accommodationId == accommodationId }
+                    
+                    if (currentReservation?.isDepositPaid == true) {
+                        Button(
+                            onClick = {},
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            enabled = false,
+                            colors = ButtonDefaults.buttonColors(
+                                disabledContainerColor = Green,
+                                disabledContentColor = White
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Filled.Check, "Deposit Paid")
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                "Deposit Paid",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                currentReservation?.let { viewModel.payDeposit(it.id) }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Green,
+                                contentColor = White
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                "Pay Deposit (Dummy)",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 } else {
                     Button(
@@ -225,12 +258,14 @@ fun AccommodationDetailScreen(
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            "Reserve",
+                            "Reserve Property",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
+                
+                Spacer(modifier = Modifier.height(32.dp))
 
                 AnimatedVisibility(visible = showNotifications && notifications.isNotEmpty()) {
                     Card(
@@ -265,11 +300,19 @@ fun AccommodationDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Black),
+                    .background(White),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+                CircularProgressIndicator(color = Blue)
             }
         }
+    }
+}
+
+@Composable
+fun AmenityIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = label, tint = Blue, modifier = Modifier.size(24.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Black)
     }
 }

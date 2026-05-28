@@ -49,6 +49,11 @@ class AccommodationViewModel(
     private val _selectedCategory = MutableStateFlow("All")
     val selectedCategory: StateFlow<String> = _selectedCategory
 
+    private val _minPrice = MutableStateFlow<Double?>(null)
+    private val _maxPrice = MutableStateFlow<Double?>(null)
+    private val _bedrooms = MutableStateFlow<Int?>(null)
+    private val _bathrooms = MutableStateFlow<Int?>(null)
+
     private val _accommodations = MutableStateFlow<List<Accommodation>>(emptyList())
     val accommodations: StateFlow<List<Accommodation>> = _accommodations
 
@@ -72,16 +77,39 @@ class AccommodationViewModel(
         viewModelScope.launch {
             try {
                 val category = _selectedCategory.value
+                val query = _searchQuery.value
                 val list = if (category == "All") {
                     repository.allAccommodations.first()
                 } else {
                     repository.getAccommodationsByCategory(category).first()
                 }
-                _accommodations.value = list
+
+                // Apply search and filters
+                val filteredList = list.filter { acc ->
+                    val matchesQuery = if (query.isBlank()) true else {
+                        acc.title.contains(query, ignoreCase = true) || acc.location.contains(query, ignoreCase = true)
+                    }
+                    val matchesMinPrice = _minPrice.value?.let { acc.price >= it } ?: true
+                    val matchesMaxPrice = _maxPrice.value?.let { acc.price <= it } ?: true
+                    val matchesBedrooms = _bedrooms.value?.let { acc.bedrooms >= it } ?: true
+                    val matchesBathrooms = _bathrooms.value?.let { acc.bathrooms >= it } ?: true
+                    
+                    matchesQuery && matchesMinPrice && matchesMaxPrice && matchesBedrooms && matchesBathrooms
+                }
+
+                _accommodations.value = filteredList
             } catch (e: Exception) {
                 _accommodations.value = emptyList()
             }
         }
+    }
+
+    fun updateFilters(minPrice: Double?, maxPrice: Double?, bedrooms: Int?, bathrooms: Int?) {
+        _minPrice.value = minPrice
+        _maxPrice.value = maxPrice
+        _bedrooms.value = bedrooms
+        _bathrooms.value = bathrooms
+        loadAccommodations()
     }
 
     fun loadFeatured() {
@@ -189,11 +217,29 @@ class AccommodationViewModel(
             accommodation?.let {
                 addNotification(
                     title = "Reservation Confirmed!",
-                    message = "You reserved ${it.title}",
+                    message = "You reserved ${it.title}. Please pay the deposit.",
                     type = NotificationType.RESERVATION
                 )
             }
             loadAccommodations()
+        }
+    }
+
+    fun payDeposit(reservationId: Int) {
+        viewModelScope.launch {
+            reservationRepository.updateDepositStatus(reservationId, true)
+            val reservations = reservationRepository.getAllReservations().first()
+            val reservation = reservations.find { it.id == reservationId }
+            reservation?.let {
+                val accommodation = repository.getAccommodationById(it.accommodationId)
+                accommodation?.let { acc ->
+                    addNotification(
+                        title = "Deposit Paid!",
+                        message = "Deposit for ${acc.title} has been received.",
+                        type = NotificationType.RESERVATION
+                    )
+                }
+            }
         }
     }
 

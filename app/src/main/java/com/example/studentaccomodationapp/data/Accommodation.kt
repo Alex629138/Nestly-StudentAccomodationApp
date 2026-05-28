@@ -16,5 +16,8 @@ data class Accommodation(
     val category: String = "Room",
     val isFeatured: Boolean = false,
     val isSaved: Boolean = false,
-    val isReserved: Boolean = false
+    val isReserved: Boolean = false,
+    val wifi: Boolean = false,
+    val bedrooms: Int = 0,
+    val bathrooms: Int = 0
 )

@@ -8,6 +8,14 @@ class ReservationRepository(private val reservationDao: ReservationDao) {
         return reservationDao.getReservationsByStudent(studentEmail)
     }
 
+    fun getAllReservations(): Flow<List<Reservation>> {
+        return reservationDao.getAllReservations()
+    }
+
+    suspend fun updateDepositStatus(id: Int, isPaid: Boolean) {
+        reservationDao.updateDepositStatus(id, isPaid)
+    }
+
     fun getReservationsForAccommodation(accommodationId: Int): Flow<List<Reservation>> {
         return reservationDao.getReservationsForAccommodation(accommodationId)
     }

@@ -185,7 +185,7 @@ fun LandlordPortalScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(myListings) { accommodation ->
-                            LandlordAccommodationCard(accommodation)
+                            LandlordAccommodationCard(accommodation, viewModel)
                         }
 
                     }
@@ -217,11 +217,11 @@ fun LandlordPortalScreen(
 }
 
 @Composable
-fun LandlordAccommodationCard(accommodation: Accommodation) {
+fun LandlordAccommodationCard(accommodation: Accommodation, viewModel: AccommodationViewModel) {
     Box {
         Row(
             modifier = Modifier
-                .height(120.dp)
+                .height(140.dp)
                 .fillMaxWidth()
         ) {
             AsyncImage(
@@ -266,6 +266,23 @@ fun LandlordAccommodationCard(accommodation: Accommodation) {
                     color = Black,
                     fontWeight = FontWeight.Bold
                 )
+
+                if (accommodation.isReserved) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            color = Green.copy(alpha = 0.2f),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = "RESERVED",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Green,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -283,12 +300,25 @@ fun AddListingForm(
     var price by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var imageUrl by remember { mutableStateOf("") }
+    var wifi by remember { mutableStateOf(false) }
+    var bedrooms by remember { mutableStateOf("") }
+    var bathrooms by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
-            uri?.let { imageUrl = it.toString() }
+            uri?.let {
+                imageUrl = it.toString()
+                try {
+                    val flag = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    context.contentResolver.takePersistableUriPermission(it, flag)
+                } catch (e: Exception) {
+                    // Fallback for URIs that don't support persistable permissions
+                }
+            }
         }
     )
 
@@ -357,6 +387,52 @@ fun AddListingForm(
                 unfocusedLabelColor = Black
             )
         )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = bedrooms,
+                onValueChange = { bedrooms = it },
+                label = { Text("Bedrooms", color = Black) },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Black,
+                    unfocusedTextColor = Black,
+                    focusedBorderColor = Blue,
+                    unfocusedBorderColor = Black
+                )
+            )
+            OutlinedTextField(
+                value = bathrooms,
+                onValueChange = { bathrooms = it },
+                label = { Text("Bathrooms", color = Black) },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Black,
+                    unfocusedTextColor = Black,
+                    focusedBorderColor = Blue,
+                    unfocusedBorderColor = Black
+                )
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Checkbox(
+                checked = wifi,
+                onCheckedChange = { wifi = it },
+                colors = CheckboxDefaults.colors(checkedColor = Blue)
+            )
+            Text("Includes WiFi", color = Black)
+        }
 
         OutlinedTextField(
             value = description,
@@ -448,6 +524,8 @@ fun AddListingForm(
                         errorMessage = "Please fill all fields";
                     } else {
                         val priceDouble = price.toDoubleOrNull() ?: 0.0
+                        val bedroomsInt = bedrooms.toIntOrNull() ?: 0
+                        val bathroomsInt = bathrooms.toIntOrNull() ?: 0
                         onConfirm(
                             Accommodation(
                                 title = title,
@@ -456,7 +534,10 @@ fun AddListingForm(
                                 description = description,
                                 imageUrl = imageUrl,
                                 contactInfo = landlordEmail,
-                                landlordEmail = landlordEmail
+                                landlordEmail = landlordEmail,
+                                wifi = wifi,
+                                bedrooms = bedroomsInt,
+                                bathrooms = bathroomsInt
                             )
                         )
                     }

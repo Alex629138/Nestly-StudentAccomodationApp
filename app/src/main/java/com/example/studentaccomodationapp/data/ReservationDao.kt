@@ -13,6 +13,12 @@ interface ReservationDao {
     @Query("SELECT * FROM reservations WHERE studentEmail = :studentEmail")
     fun getReservationsByStudent(studentEmail: String): Flow<List<Reservation>>
 
+    @Query("SELECT * FROM reservations")
+    fun getAllReservations(): Flow<List<Reservation>>
+
+    @Query("UPDATE reservations SET isDepositPaid = :isPaid WHERE id = :id")
+    suspend fun updateDepositStatus(id: Int, isPaid: Boolean)
+
     @Query("SELECT * FROM reservations WHERE accommodationId = :accommodationId")
     fun getReservationsForAccommodation(accommodationId: Int): Flow<List<Reservation>>
 

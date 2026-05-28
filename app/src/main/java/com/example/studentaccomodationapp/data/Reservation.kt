@@ -26,5 +26,6 @@ data class Reservation(
     val studentEmail: String,
     val timestamp: Long = System.currentTimeMillis(),
     val status: String = "pending", // pending, confirmed, cancelled
-    val notes: String = ""
+    val notes: String = "",
+    val isDepositPaid: Boolean = false
 )
