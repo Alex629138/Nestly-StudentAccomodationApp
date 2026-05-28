@@ -32,6 +32,9 @@ interface AccommodationDao {
     @Query("UPDATE accommodations SET isSaved = :isSaved WHERE id = :id")
     suspend fun updateSavedStatus(id: Int, isSaved: Boolean)
 
+    @Query("UPDATE accommodations SET isReserved = :isReserved WHERE id = :id")
+    suspend fun updateReservationStatus(id: Int, isReserved: Boolean)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(accommodations: List<Accommodation>)
 }

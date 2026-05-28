@@ -37,7 +37,7 @@ fun AccommodationDetailScreen(
     var accommodation by remember {
         mutableStateOf(viewModel.getAccommodationFromCache(accommodationId))
     }
-    var isReserved by remember { mutableStateOf(false) }
+    var isReserved by remember { mutableStateOf(accommodation?.isReserved ?: false) }
     var showSnackbar by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val notifications by viewModel.notifications.collectAsState()
@@ -45,7 +45,11 @@ fun AccommodationDetailScreen(
 
     LaunchedEffect(accommodationId) {
         if (accommodation == null) {
-            accommodation = viewModel.getAccommodationById(accommodationId)
+            val fetched = viewModel.getAccommodationById(accommodationId)
+            accommodation = fetched
+            isReserved = fetched?.isReserved ?: false
+        } else {
+            isReserved = accommodation?.isReserved ?: false
         }
     }
 

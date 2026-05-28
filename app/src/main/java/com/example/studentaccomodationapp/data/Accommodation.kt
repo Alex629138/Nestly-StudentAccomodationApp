@@ -15,5 +15,6 @@ data class Accommodation(
     val landlordEmail: String = "system@example.com",
     val category: String = "Room",
     val isFeatured: Boolean = false,
-    val isSaved: Boolean = false
+    val isSaved: Boolean = false,
+    val isReserved: Boolean = false
 )

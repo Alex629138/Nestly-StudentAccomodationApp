@@ -70,7 +70,6 @@ fun SignupScreen(
                 onValueChange = { firstName = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = {Text("First name:")},
-                textStyle = MaterialTheme.typography.titleSmall,
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(

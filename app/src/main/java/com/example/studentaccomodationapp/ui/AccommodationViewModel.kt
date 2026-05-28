@@ -11,6 +11,7 @@ import com.example.studentaccomodationapp.data.MessageRepository
 import com.example.studentaccomodationapp.data.Reservation
 import com.example.studentaccomodationapp.data.ReservationRepository
 import com.example.studentaccomodationapp.data.User
+import com.example.studentaccomodationapp.notification.NotificationHelper
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -32,7 +33,8 @@ class AccommodationViewModel(
     private val repository: AccommodationRepository,
     private val authRepository: AuthRepository,
     private val messageRepository: MessageRepository,
-    private val reservationRepository: ReservationRepository
+    private val reservationRepository: ReservationRepository,
+    private val notificationHelper: NotificationHelper
 ) : ViewModel() {
 
     private val _currentUser = MutableStateFlow<User?>(null)
@@ -59,6 +61,7 @@ class AccommodationViewModel(
     fun addNotification(title: String, message: String, type: NotificationType) {
         val notification = AppNotification(title = title, message = message, type = type)
         _notifications.value = listOf(notification) + _notifications.value.take(9)
+        notificationHelper.showNotification(title, message)
     }
 
     fun clearNotifications() {
@@ -145,6 +148,7 @@ class AccommodationViewModel(
             message = "${accommodation.title} - P${accommodation.price.toInt()}/mo",
             type = NotificationType.NEW_LISTING
         )
+        loadAccommodations()
     }
 
     suspend fun signup(firstName: String, lastName: String, email: String, password: String, role: String): Result<Unit> {
@@ -180,6 +184,7 @@ class AccommodationViewModel(
                 studentEmail = studentEmail
             )
             reservationRepository.createReservation(reservation)
+            repository.updateReservationStatus(accommodationId, true)
             val accommodation = repository.getAccommodationById(accommodationId)
             accommodation?.let {
                 addNotification(
@@ -188,6 +193,7 @@ class AccommodationViewModel(
                     type = NotificationType.RESERVATION
                 )
             }
+            loadAccommodations()
         }
     }
 
@@ -213,12 +219,13 @@ class AccommodationViewModelFactory(
     private val repository: AccommodationRepository,
     private val authRepository: AuthRepository,
     private val messageRepository: MessageRepository,
-    private val reservationRepository: ReservationRepository
+    private val reservationRepository: ReservationRepository,
+    private val notificationHelper: NotificationHelper
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(AccommodationViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return AccommodationViewModel(repository, authRepository, messageRepository, reservationRepository) as T
+            return AccommodationViewModel(repository, authRepository, messageRepository, reservationRepository, notificationHelper) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

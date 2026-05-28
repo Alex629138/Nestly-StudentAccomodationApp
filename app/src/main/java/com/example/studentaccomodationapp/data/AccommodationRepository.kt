@@ -34,6 +34,10 @@ class AccommodationRepository(private val accommodationDao: AccommodationDao) {
         accommodationDao.updateSavedStatus(id, isSaved)
     }
 
+    suspend fun updateReservationStatus(id: Int, isReserved: Boolean) {
+        accommodationDao.updateReservationStatus(id, isReserved)
+    }
+
     suspend fun insertAll(accommodations: List<Accommodation>) {
         accommodationDao.insertAll(accommodations)
     }

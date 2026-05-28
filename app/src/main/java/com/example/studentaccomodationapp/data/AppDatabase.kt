@@ -22,7 +22,7 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "student_accommodation_db_v7"
+                    "student_accomodation_database"
                 )
                 .fallbackToDestructiveMigration()
                 .build()

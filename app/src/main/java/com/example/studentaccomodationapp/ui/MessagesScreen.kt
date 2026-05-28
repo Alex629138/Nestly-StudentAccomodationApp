@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.studentaccomodationapp.data.Message as ChatMessage
@@ -102,26 +103,27 @@ fun MessagesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(MaterialTheme.colorScheme.background),
+                    .background(White),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
                         Icons.Default.Email,
                         contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                        modifier = Modifier.size(72.dp),
+                        tint = Blue
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         "No messages yet",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodyLarge
+                        color = Black,
+                        style = MaterialTheme.typography.displaySmall
                     )
                     Text(
                         "Contact a landlord from a property to start chatting",
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodySmall
+                        color = Black,
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
                     )
                 }
             }

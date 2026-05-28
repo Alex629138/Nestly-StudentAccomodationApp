@@ -454,7 +454,7 @@ fun AddListingForm(
                                 location = location,
                                 price = priceDouble,
                                 description = description,
-                                imageUrl = imageUrl.ifEmpty { "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg" },
+                                imageUrl = imageUrl,
                                 contactInfo = landlordEmail,
                                 landlordEmail = landlordEmail
                             )
