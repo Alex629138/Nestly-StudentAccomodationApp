@@ -34,10 +34,12 @@ fun MessagesScreen(
     onMessageClick: (Int, String, String) -> Unit,
     onBackClick: () -> Unit
 ) {
-    val allMessages by viewModel.getAllMessagesForUser(currentUserEmail).collectAsState(initial = emptyList())
+    val allMessages by viewModel.getAllMessagesForUser(currentUserEmail)
+        .collectAsState(initial = emptyList())
     var selectedConversation by remember { mutableStateOf<String?>(null) }
 
-    val conversations = allMessages.groupBy { "${it.accommodationId}_${if (it.senderEmail == currentUserEmail) it.receiverEmail else it.senderEmail}" }
+    val conversations =
+        allMessages.groupBy { "${it.accommodationId}_${if (it.senderEmail == currentUserEmail) it.receiverEmail else it.senderEmail}" }
 
     Scaffold(
         topBar = {
@@ -50,7 +52,7 @@ fun MessagesScreen(
                             val acc = viewModel.getAccommodationFromCache(accId)
                             acc?.title?.replace("+", " ") ?: otherEmail.substringBefore("@")
                         } ?: "Messages",
-                        color = White,
+                        color = Black,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -67,30 +69,30 @@ fun MessagesScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = White
+                            tint = Black
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Blue
+                    containerColor = White
                 )
             )
         },
-        containerColor = Black
+        containerColor = White
     ) { padding ->
         if (selectedConversation != null) {
             val accId = selectedConversation!!.substringBefore("_").toIntOrNull() ?: 0
             val otherEmail = selectedConversation!!.substringAfter("_")
             val acc = viewModel.getAccommodationFromCache(accId)
-            
+
             ChatConversationView(
                 accommodationId = accId,
                 accommodationTitle = acc?.title ?: "Property",
                 currentUserEmail = currentUserEmail,
                 otherUserEmail = otherEmail,
-                messages = allMessages.filter { 
-                    (it.accommodationId == accId) && 
-                    (it.senderEmail == otherEmail || it.receiverEmail == otherEmail)
+                messages = allMessages.filter {
+                    (it.accommodationId == accId) &&
+                            (it.senderEmail == otherEmail || it.receiverEmail == otherEmail)
                 },
                 viewModel = viewModel,
                 modifier = Modifier.padding(padding)
@@ -100,7 +102,7 @@ fun MessagesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(Black),
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -108,17 +110,17 @@ fun MessagesScreen(
                         Icons.Default.Email,
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
-                        tint = White.copy(alpha = 0.5f)
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         "No messages yet",
-                        color = White,
+                        color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
                         "Contact a landlord from a property to start chatting",
-                        color = White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -128,7 +130,7 @@ fun MessagesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(Black),
+                    .background(White),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -140,7 +142,8 @@ fun MessagesScreen(
                     val otherEmail = conversationKey.substringAfter("_")
                     val accommodation = viewModel.getAccommodationFromCache(accId)
                     val latestMessage = conversationMessages.maxByOrNull { it.timestamp }
-                    val unreadCount = conversationMessages.count { !it.isRead && it.receiverEmail == currentUserEmail }
+                    val unreadCount =
+                        conversationMessages.count { !it.isRead && it.receiverEmail == currentUserEmail }
                     val isFromMe = latestMessage?.senderEmail == currentUserEmail
 
                     ConversationCard(
@@ -171,9 +174,9 @@ private fun ConversationCard(
             .fillMaxWidth()
             .clickable { onClick() },
         colors = CardDefaults.cardColors(
-            containerColor = if (unreadCount > 0) Blue.copy(alpha = 0.3f) else Blue.copy(alpha = 0.15f)
+            containerColor = if (unreadCount > 0) Green.copy(alpha = 0.3f) else Blue.copy(alpha = 0.15f)
         ),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(12.dp)
     ) {
         Row(
             modifier = Modifier
@@ -205,9 +208,9 @@ private fun ConversationCard(
                 ) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = White,
+                        color = Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -215,31 +218,30 @@ private fun ConversationCard(
                     lastMessage?.let {
                         Text(
                             text = formatTimestamp(it.timestamp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = White.copy(alpha = 0.6f)
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Black
                         )
                     }
                 }
-                
+
                 Text(
                     text = location,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = White.copy(alpha = 0.6f)
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Black
                 )
-                
+
                 Spacer(modifier = Modifier.height(4.dp))
-                
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "$lastMessageSender: ",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = White.copy(alpha = 0.8f)
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Black
                     )
                     Text(
                         text = lastMessage?.content ?: "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = White.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -251,24 +253,24 @@ private fun ConversationCard(
                 Box(
                     modifier = Modifier
                         .size(24.dp)
-                        .background(White, CircleShape),
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = unreadCount.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Blue,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
 
             Spacer(modifier = Modifier.width(8.dp))
-            
+
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
-                tint = White.copy(alpha = 0.5f),
+                tint = Black,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -294,7 +296,9 @@ private fun ChatConversationView(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize().background(Black)) {
+    Column(modifier = modifier
+        .fillMaxSize()
+        .background(White)) {
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -308,33 +312,33 @@ private fun ChatConversationView(
             items(messages.sortedBy { it.timestamp }) { message ->
                 val isFromMe = message.senderEmail == currentUserEmail
                 val senderName = if (isFromMe) "You" else message.senderEmail.substringBefore("@")
-                
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = if (isFromMe) Alignment.End else Alignment.Start
                 ) {
                     Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isFromMe) Blue else Blue.copy(alpha = 0.8f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = if (isFromMe) Black else Blue),
+                        modifier = Modifier.widthIn(max = 280.dp),
                         shape = RoundedCornerShape(
-                            topStart = 16.dp,
-                            topEnd = 16.dp,
-                            bottomStart = if (isFromMe) 16.dp else 4.dp,
-                            bottomEnd = if (isFromMe) 4.dp else 16.dp
+                            topStart = 12.dp,
+                            topEnd = 12.dp,
+                            bottomStart = if (isFromMe) 12.dp else 4.dp,
+                            bottomEnd = if (isFromMe) 4.dp else 12.dp
                         )
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
+                            val textColor = White
                             Text(
                                 text = senderName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = White.copy(alpha = 0.7f)
+                                style = MaterialTheme.typography.titleLarge,
+                                color = textColor.copy(alpha = 0.7f)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = message.content,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = White
+                                style = MaterialTheme.typography.titleMedium,
+                                color = textColor
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
@@ -345,14 +349,16 @@ private fun ChatConversationView(
                                 Text(
                                     text = formatTime(message.timestamp),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = White.copy(alpha = 0.6f)
+                                    color = White
                                 )
                                 if (isFromMe) {
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(
                                         imageVector = if (message.isRead) Icons.Default.Done else Icons.Default.Email,
                                         contentDescription = null,
-                                        tint = if (message.isRead) White else White.copy(alpha = 0.5f),
+                                        tint = if (message.isRead) textColor else textColor.copy(
+                                            alpha = 0.5f
+                                        ),
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -365,8 +371,8 @@ private fun ChatConversationView(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Black),
-            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+            colors = CardDefaults.cardColors(containerColor = White),
+            shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
         ) {
             Row(
                 modifier = Modifier
@@ -377,22 +383,28 @@ private fun ChatConversationView(
                 OutlinedTextField(
                     value = messageText,
                     onValueChange = { messageText = it },
-                    placeholder = { Text("Type a message...", color = White.copy(alpha = 0.5f)) },
+                    placeholder = {
+                        Text(
+                            "Type a message...",
+                            color = Black
+                        )
+                    },
                     modifier = Modifier.weight(1f),
                     colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Black,
+                        unfocusedTextColor = Black,
                         focusedBorderColor = Blue,
-                        unfocusedBorderColor = White.copy(alpha = 0.3f),
-                        focusedTextColor = White,
-                        unfocusedTextColor = White,
-                        cursorColor = White
+                        unfocusedBorderColor = Black,
+                        focusedLabelColor = Blue,
+                        unfocusedLabelColor = Black
                     ),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(12.dp),
                     singleLine = false,
                     maxLines = 3
                 )
-                
+
                 Spacer(modifier = Modifier.width(8.dp))
-                
+
                 IconButton(
                     onClick = {
                         if (messageText.isNotBlank()) {

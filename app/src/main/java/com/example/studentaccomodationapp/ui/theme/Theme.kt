@@ -27,7 +27,7 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Black,
     background = White,
     surface = White,
-    onPrimary = White,
+    onPrimary = Black,
     onSecondary = White,
     onTertiary = White,
     onBackground = Black,
@@ -35,7 +35,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun StudentAccomodationAppTheme(
+fun StudentAccommodationAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {

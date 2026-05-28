@@ -65,7 +65,7 @@ fun AccommodationDetailScreen(
                     Text(
                         "Property Details",
                         color = Black,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     )
                 },
                 navigationIcon = {
@@ -97,13 +97,16 @@ fun AccommodationDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 32.dp)
                     .verticalScroll(rememberScrollState())
                     .background(White),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
 
-                Column(verticalArrangement = Arrangement.SpaceAround){
+                Column(
+                    verticalArrangement = Arrangement.SpaceAround,
+                    modifier = Modifier.padding(vertical = 60.dp)
+                ) {
                     AsyncImage(
                         model = item.imageUrl,
                         contentDescription = null,
@@ -155,7 +158,7 @@ fun AccommodationDetailScreen(
                             lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified,
                             color = Black
                         )
-                }
+                    }
                 }
 
                 Button(
@@ -182,7 +185,7 @@ fun AccommodationDetailScreen(
 
                 if (isReserved) {
                     Button(
-                        onClick = { },
+                        onClick = {},
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
@@ -230,17 +233,17 @@ fun AccommodationDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp),
-                        colors = CardDefaults.cardColors(containerColor = Blue.copy(alpha = 0.1f))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text("Notifications", fontWeight = FontWeight.Bold, color = Blue)
+                            Text("Notifications", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(8.dp))
                             notifications.take(5).forEach { notification ->
                                 Row(modifier = Modifier.padding(vertical = 4.dp)) {
                                     Icon(
                                         imageVector = if (notification.type == NotificationType.NEW_LISTING) Icons.Filled.Home else Icons.Filled.Check,
                                         contentDescription = null,
-                                        tint = Blue,
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -261,7 +264,7 @@ fun AccommodationDetailScreen(
                     .background(Black),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Black)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
             }
         }
     }

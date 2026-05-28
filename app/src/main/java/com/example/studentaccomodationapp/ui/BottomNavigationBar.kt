@@ -26,7 +26,6 @@ enum class BottomNavItem(
 ) {
     Home("home", "Home", Icons.Filled.Home, Icons.Outlined.Home),
     Reservations("reservations", "Reservations", Icons.Filled.DateRange, Icons.Outlined.DateRange),
-    Messages("messages", "Messages", Icons.Filled.Email, Icons.Outlined.Email),
     Profile("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person)
 }
 

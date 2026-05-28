@@ -67,8 +67,8 @@ private fun FilterChip(
             modifier = modifier,
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Blue,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
             Text(text = label, style = style)
@@ -79,7 +79,7 @@ private fun FilterChip(
             modifier = modifier,
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Blue
+                contentColor = MaterialTheme.colorScheme.primary
             )
         ) {
             Text(text = label, style = style)

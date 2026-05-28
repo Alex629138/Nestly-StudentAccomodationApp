@@ -10,10 +10,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studentaccomodationapp.data.Reservation
+import com.example.studentaccomodationapp.ui.theme.Black
 import com.example.studentaccomodationapp.ui.theme.Blue
+import com.example.studentaccomodationapp.ui.theme.Green
 import com.example.studentaccomodationapp.ui.theme.White
 
 
@@ -33,7 +36,7 @@ fun ReservationsScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("My Reservations", fontWeight = FontWeight.Bold)
+                    Text("My Reservations", fontWeight = FontWeight.Bold, color = Black)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -60,9 +63,9 @@ fun ReservationsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("No reservations yet", style = MaterialTheme.typography.bodyLarge, color = Blue.copy(alpha = 0.7f))
+                    Text("No reservations yet", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f))
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Reserve a property from the details page", style = MaterialTheme.typography.bodySmall, color = Blue.copy(alpha = 0.5f))
+                    Text("Reserve a property from the details page", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
                 }
             }
         } else {
@@ -95,7 +98,6 @@ private fun ReservationCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             accommodation.value?.let { acc ->
@@ -103,19 +105,20 @@ private fun ReservationCard(
                     text = acc.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Blue
+                    color = Black
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = acc.location,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Blue.copy(alpha = 0.7f)
+                    color = Black
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "P${acc.price.toInt()}/month",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    color = Black
                 )
             }
 
@@ -124,7 +127,7 @@ private fun ReservationCard(
             Text(
                 text = "Reserved on: ${formatDate(reservation.timestamp)}",
                 style = MaterialTheme.typography.bodySmall,
-                color = Blue.copy(alpha = 0.6f)
+                color = Blue
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -132,12 +135,12 @@ private fun ReservationCard(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = when (reservation.status) {
-                        "confirmed" -> Blue.copy(alpha = 0.2f)
-                        "cancelled" -> Blue.copy(alpha = 0.1f)
-                        else -> Blue.copy(alpha = 0.15f)
+                        "confirmed" -> Green
+                        "cancelled" -> Color.Red
+                        else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                     }
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
                     text = "Status: ${reservation.status.replaceFirstChar { it.uppercase() }}",

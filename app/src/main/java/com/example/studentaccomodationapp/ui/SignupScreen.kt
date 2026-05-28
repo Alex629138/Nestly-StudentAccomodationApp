@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,7 @@ fun SignupScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(White)
+            .padding(vertical = 64.dp)
     ) {
         Column(
             modifier = Modifier
@@ -50,34 +52,24 @@ fun SignupScreen(
         ) {
             Text(
                 text = "Join Nestly!",
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displayLarge,
                 color = Black,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Create your account",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.displaySmall,
                 color = Blue,
                 fontWeight = FontWeight.SemiBold
             )
-            Spacer(modifier = Modifier.height(48.dp))
-
-            Text(
-                text = "First Name:",
-                style = MaterialTheme.typography.titleMedium,
-                color = Black,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
+            Spacer(modifier = Modifier.height(32.dp))
 
             OutlinedTextField(
                 value = firstName,
                 onValueChange = { firstName = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                placeholder = {Text("Enter your first name...", style = MaterialTheme.typography.titleSmall)},
+                modifier = Modifier.fillMaxWidth(),
+                label = {Text("First name:")},
                 textStyle = MaterialTheme.typography.titleSmall,
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
@@ -92,21 +84,11 @@ fun SignupScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                text = "Last Name:",
-                style = MaterialTheme.typography.titleMedium,
-                color = Black,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
-
             OutlinedTextField(
                 value = lastName,
                 onValueChange = { lastName = it },
-                placeholder = { Text("Enter your last name...", style = MaterialTheme.typography.titleSmall) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                label = { Text("Last name:") },
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -119,22 +101,12 @@ fun SignupScreen(
                 )
             )
             Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "Email:",
-                style = MaterialTheme.typography.titleMedium,
-                color = Black,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
 
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                placeholder = { Text("Enter your email...", style = MaterialTheme.typography.titleSmall)},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                label = { Text("Email:")},
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -148,21 +120,11 @@ fun SignupScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                text = "Password:",
-                style = MaterialTheme.typography.titleMedium,
-                color = Black,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
-
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                placeholder = { Text("Enter your password...", style = MaterialTheme.typography.titleSmall) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                label = { Text("Password:") },
+                modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
@@ -206,8 +168,8 @@ fun SignupScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
+                    color = Color.Red,
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
 

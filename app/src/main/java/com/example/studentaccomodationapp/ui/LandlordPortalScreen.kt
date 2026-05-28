@@ -1,6 +1,12 @@
 package com.example.studentaccomodationapp.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.twotone.Add
@@ -19,8 +27,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.studentaccomodationapp.data.Accommodation
@@ -47,7 +59,7 @@ fun LandlordPortalScreen(
                     Column {
                         Text(
                             "Landlord Portal",
-                            color = Blue,
+                            color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -72,7 +84,7 @@ fun LandlordPortalScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ExitToApp,
                             contentDescription = "Logout",
-                            tint = Blue
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -90,10 +102,17 @@ fun LandlordPortalScreen(
                 .background(White)
         ) {
             if (myListings.isEmpty()) {
-                Column(modifier = Modifier.fillMaxSize().padding(16.dp),
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Icon(
                             Icons.TwoTone.Home,
                             contentDescription = "Home icon",
@@ -110,7 +129,8 @@ fun LandlordPortalScreen(
 
                     Button(
                         onClick = { showAddListingSheet = true },
-                        modifier = Modifier.height(48.dp)
+                        modifier = Modifier
+                            .height(48.dp)
                             .fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -128,22 +148,27 @@ fun LandlordPortalScreen(
                     }
                 }
             } else {
-                Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text(
                         text = "My Listings",
                         style = MaterialTheme.typography.titleLarge,
-                        color = Black,
+                        color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Bold
                     )
                     Button(
                         onClick = { showAddListingSheet = true },
-                        modifier = Modifier.height(48.dp)
+                        modifier = Modifier
+                            .height(48.dp)
                             .fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Blue,
-                            contentColor = White
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                     ) {
                         Icon(Icons.TwoTone.Add, "Add listing")
@@ -193,9 +218,7 @@ fun LandlordPortalScreen(
 
 @Composable
 fun LandlordAccommodationCard(accommodation: Accommodation) {
-    Box(
-        modifier = Modifier.fillMaxWidth().background(White)
-    ) {
+    Box {
         Row(
             modifier = Modifier
                 .height(120.dp)
@@ -206,14 +229,15 @@ fun LandlordAccommodationCard(accommodation: Accommodation) {
                 contentDescription = null,
                 modifier = Modifier
                     .width(120.dp)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(12.dp)),
                 contentScale = ContentScale.Crop
             )
             Column(
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
                     .fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.SpaceAround
             ) {
                 Text(
                     text = accommodation.title,
@@ -223,7 +247,12 @@ fun LandlordAccommodationCard(accommodation: Accommodation) {
                     maxLines = 1
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, tint = Black, contentDescription = "Map icon", modifier = Modifier.size(14.dp))
+                    Icon(
+                        Icons.Default.LocationOn,
+                        tint = Black,
+                        contentDescription = "Map icon",
+                        modifier = Modifier.size(14.dp)
+                    )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = accommodation.location,
@@ -253,7 +282,15 @@ fun AddListingForm(
     var location by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var imageUrl by remember { mutableStateOf("https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg") }
+    var imageUrl by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri ->
+            uri?.let { imageUrl = it.toString() }
+        }
+    )
 
     Column(
         modifier = Modifier
@@ -278,8 +315,12 @@ fun AddListingForm(
             shape = RoundedCornerShape(12.dp),
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Black,
+                unfocusedTextColor = Black,
                 focusedBorderColor = Blue,
-                unfocusedBorderColor = Black
+                unfocusedBorderColor = Black,
+                focusedLabelColor = Blue,
+                unfocusedLabelColor = Black
             )
         )
 
@@ -291,8 +332,12 @@ fun AddListingForm(
             shape = RoundedCornerShape(12.dp),
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Black,
+                unfocusedTextColor = Black,
                 focusedBorderColor = Blue,
-                unfocusedBorderColor = Black
+                unfocusedBorderColor = Black,
+                focusedLabelColor = Blue,
+                unfocusedLabelColor = Black
             )
         )
 
@@ -304,8 +349,12 @@ fun AddListingForm(
             shape = RoundedCornerShape(12.dp),
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Black,
+                unfocusedTextColor = Black,
                 focusedBorderColor = Blue,
-                unfocusedBorderColor = Black
+                unfocusedBorderColor = Black,
+                focusedLabelColor = Blue,
+                unfocusedLabelColor = Black
             )
         )
 
@@ -318,23 +367,68 @@ fun AddListingForm(
                 .height(120.dp),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Black,
+                unfocusedTextColor = Black,
                 focusedBorderColor = Blue,
-                unfocusedBorderColor = Black
+                unfocusedBorderColor = Black,
+                focusedLabelColor = Blue,
+                unfocusedLabelColor = Black
             )
         )
 
-        OutlinedTextField(
-            value = imageUrl,
-            onValueChange = { imageUrl = it },
-            label = { Text("Image URL", color = Black) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Blue,
-                unfocusedBorderColor = Black
-            )
+        Text(
+            "Property Image",
+            color = Black,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Blue)
+                .clickable {
+                    photoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
+                .border(1.dp, White, shape = RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (imageUrl.isEmpty()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Add Image",
+                        modifier = Modifier.size(48.dp),
+                        tint = White
+                    )
+                    Text(
+                        "Tap to select image",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Black
+                    )
+                }
+            } else {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = "Selected Image",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+        }
+
+        errorMessage?.let {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = it,
+                color = Color.Red,
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -350,18 +444,22 @@ fun AddListingForm(
             }
             Button(
                 onClick = {
-                    val priceDouble = price.toDoubleOrNull() ?: 0.0
-                    onConfirm(
-                        Accommodation(
-                            title = title,
-                            location = location,
-                            price = priceDouble,
-                            description = description,
-                            imageUrl = imageUrl,
-                            contactInfo = landlordEmail,
-                            landlordEmail = landlordEmail
+                    if (title.isBlank() || location.isBlank() || price.isBlank() || description.isBlank() || imageUrl.isBlank()) {
+                        errorMessage = "Please fill all fields";
+                    } else {
+                        val priceDouble = price.toDoubleOrNull() ?: 0.0
+                        onConfirm(
+                            Accommodation(
+                                title = title,
+                                location = location,
+                                price = priceDouble,
+                                description = description,
+                                imageUrl = imageUrl.ifEmpty { "https://images.pexels.com/photos/30762640/pexels-photo-30762640.jpeg" },
+                                contactInfo = landlordEmail,
+                                landlordEmail = landlordEmail
+                            )
                         )
-                    )
+                    }
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(

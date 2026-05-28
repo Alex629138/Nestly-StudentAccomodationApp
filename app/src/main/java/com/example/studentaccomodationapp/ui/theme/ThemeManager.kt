@@ -5,12 +5,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object ThemeManager {
-    private val _isDarkTheme = MutableStateFlow(true)
-    val isDarkTheme: StateFlow<Boolean> = _isDarkTheme.asStateFlow()
+    private val _isLightTheme = MutableStateFlow(true)
+    val isDarkTheme: StateFlow<Boolean> = _isLightTheme.asStateFlow()
 
     fun toggleTheme() {
-        _isDarkTheme.value = !_isDarkTheme.value
+        _isLightTheme.value = !_isLightTheme.value
     }
 
-    fun isDark(): Boolean = _isDarkTheme.value
+    fun isLight(): Boolean = _isLightTheme.value
 }

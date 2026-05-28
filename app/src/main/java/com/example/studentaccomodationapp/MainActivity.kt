@@ -25,33 +25,37 @@ import com.example.studentaccomodationapp.data.AuthRepository
 import com.example.studentaccomodationapp.data.MessageRepository
 import com.example.studentaccomodationapp.data.ReservationRepository
 import com.example.studentaccomodationapp.ui.*
-import com.example.studentaccomodationapp.ui.theme.StudentAccomodationAppTheme
-import com.example.studentaccomodationapp.ui.theme.White
+import com.example.studentaccomodationapp.ui.theme.StudentAccommodationAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-val database = AppDatabase.getDatabase(applicationContext)
+
+        val database = AppDatabase.getDatabase(applicationContext)
         val repository = AccommodationRepository(database.accommodationDao())
         val authRepository = AuthRepository(database.userDao())
         val messageRepository = MessageRepository(database.messageDao())
         val reservationRepository = ReservationRepository(database.reservationDao())
 
-        val viewModelFactory = AccommodationViewModelFactory(repository, authRepository, messageRepository, reservationRepository)
+        val viewModelFactory = AccommodationViewModelFactory(
+            repository,
+            authRepository,
+            messageRepository,
+            reservationRepository
+        )
 
         enableEdgeToEdge()
         setContent {
             val viewModel: AccommodationViewModel = viewModel(factory = viewModelFactory)
-            
+
             LaunchedEffect(Unit) {
                 viewModel.seedDatabase()
                 viewModel.loadAccommodations()
                 viewModel.loadFeatured()
                 viewModel.loadSaved()
             }
-            
-            StudentAccomodationAppTheme {
+
+            StudentAccommodationAppTheme {
                 AccommodationApp(viewModel)
             }
         }
@@ -97,7 +101,14 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
                     navController.navigate("details/$id")
                 },
                 onMessageClick = { accId, title, email ->
-                    navController.navigate("chat/$accId/${java.net.URLEncoder.encode(title, "UTF-8")}/${java.net.URLEncoder.encode(email, "UTF-8")}")
+                    navController.navigate(
+                        "chat/$accId/${
+                            java.net.URLEncoder.encode(
+                                title,
+                                "UTF-8"
+                            )
+                        }/${java.net.URLEncoder.encode(email, "UTF-8")}"
+                    )
                 },
                 onLogout = {
                     viewModel.logout()
@@ -126,7 +137,14 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
                 currentUserEmail = currentUserEmail,
                 viewModel = viewModel,
                 onMessageClick = { accId, title, otherEmail ->
-                    navController.navigate("chat/$accId/${java.net.URLEncoder.encode(title, "UTF-8")}/${java.net.URLEncoder.encode(otherEmail, "UTF-8")}")
+                    navController.navigate(
+                        "chat/$accId/${
+                            java.net.URLEncoder.encode(
+                                title,
+                                "UTF-8"
+                            )
+                        }/${java.net.URLEncoder.encode(otherEmail, "UTF-8")}"
+                    )
                 },
                 onBackClick = { navController.popBackStack() }
             )
@@ -141,7 +159,14 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
                 viewModel = viewModel,
                 currentUserEmail = currentUserEmail,
                 onChatClick = { accId, title, landlordEmail ->
-                    navController.navigate("chat/$accId/${java.net.URLEncoder.encode(title, "UTF-8")}/${java.net.URLEncoder.encode(landlordEmail, "UTF-8")}")
+                    navController.navigate(
+                        "chat/$accId/${
+                            java.net.URLEncoder.encode(
+                                title,
+                                "UTF-8"
+                            )
+                        }/${java.net.URLEncoder.encode(landlordEmail, "UTF-8")}"
+                    )
                 },
                 onBackClick = { navController.popBackStack() }
             )
@@ -156,7 +181,9 @@ fun AccommodationApp(viewModel: AccommodationViewModel) {
         ) { backStackEntry ->
             val accommodationId = backStackEntry.arguments?.getInt("accommodationId") ?: 0
             val title = backStackEntry.arguments?.getString("title") ?: ""
-            val landlordEmail = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("landlordEmail") ?: "", "UTF-8")
+            val landlordEmail = java.net.URLDecoder.decode(
+                backStackEntry.arguments?.getString("landlordEmail") ?: "", "UTF-8"
+            )
             ChatScreen(
                 accommodationId = accommodationId,
                 accommodationTitle = title,
@@ -187,29 +214,23 @@ fun MainScreen(
             currentRoute = currentRoute,
             onTabNavigate = onTabNavigate
         )
-        "messages" -> MessagesTabScreen(
+        "profile" -> ProfileScreen(
             viewModel = viewModel,
-            currentUserEmail = viewModel.currentUser.value?.email ?: "",
-            onMessageClick = onMessageClick,
+            onLogout = onLogout,
             currentRoute = currentRoute,
             onTabNavigate = onTabNavigate,
             modifier = Modifier.fillMaxSize()
         )
-"profile" -> ProfileScreen(
-                viewModel = viewModel,
-                onLogout = onLogout,
-                currentRoute = currentRoute,
-                onTabNavigate = onTabNavigate,
-                modifier = Modifier.fillMaxSize()
-            )
-            "reservations" -> ReservationsScreen(
-                viewModel = viewModel,
-                currentUserEmail = viewModel.currentUser.value?.email ?: "",
-                showBottomBar = true,
-                currentRoute = currentRoute,
-                onTabNavigate = onTabNavigate,
-                onBackClick = { }
-            )
+
+        "reservations" -> ReservationsScreen(
+            viewModel = viewModel,
+            currentUserEmail = viewModel.currentUser.value?.email ?: "",
+            showBottomBar = true,
+            currentRoute = currentRoute,
+            onTabNavigate = onTabNavigate,
+            onBackClick = { }
+        )
+
         else -> AccommodationListScreen(
             viewModel = viewModel,
             onAccommodationClick = onAccommodationClick,

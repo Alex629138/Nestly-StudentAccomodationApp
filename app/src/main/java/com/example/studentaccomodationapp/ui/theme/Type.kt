@@ -27,7 +27,6 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
         lineHeight = 40.sp,
-        letterSpacing = 0.sp
     ),
     // For house titles
     titleLarge = TextStyle(
@@ -46,7 +45,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 1.5.sp
     ),
     // For input form labels and buttons
     labelLarge = TextStyle(

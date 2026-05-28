@@ -37,7 +37,7 @@ fun MessagesTabScreen(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = White
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },
@@ -47,7 +47,7 @@ fun MessagesTabScreen(
                 onNavigate = onTabNavigate
             )
         },
-        containerColor = White
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Box(
             modifier = modifier
@@ -59,14 +59,14 @@ fun MessagesTabScreen(
                 Text(
                     "Messages",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Blue,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "Go to a property and start a conversation",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Blue.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                 )
             }
         }
@@ -111,27 +111,25 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Blue.copy(alpha = 0.1f))
+                colors = CardDefaults.cardColors(containerColor = White)
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
                         modifier = Modifier
                             .size(80.dp)
-                            .background(Blue, RoundedCornerShape(40.dp)),
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(40.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = user?.firstName?.take(1)?.uppercase() ?: "?",
                             style = MaterialTheme.typography.headlineLarge,
-                            color = White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -140,20 +138,20 @@ fun ProfileScreen(
                         text = "${user?.firstName ?: ""} ${user?.lastName ?: ""}",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Blue
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = user?.email ?: "",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Blue.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Role: ${user?.role ?: "Student"}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Blue,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
-                            .background(Blue.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     )
                 }
@@ -164,7 +162,7 @@ fun ProfileScreen(
             OutlinedButton(
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Blue),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text("Logout", fontWeight = FontWeight.Bold)

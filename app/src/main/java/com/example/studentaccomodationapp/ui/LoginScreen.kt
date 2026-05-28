@@ -3,11 +3,6 @@ package com.example.studentaccomodationapp.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.twotone.AccountCircle
-import androidx.compose.material.icons.twotone.Email
-import androidx.compose.material.icons.twotone.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -41,6 +36,7 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(24.dp),
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = "Welcome to Nestly!",
@@ -57,21 +53,11 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(48.dp))
 
-            Text(
-                text = "Email:",
-                style = MaterialTheme.typography.labelLarge,
-                color = Black,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                placeholder = { Text("Enter your email...", style = MaterialTheme.typography.labelMedium) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                textStyle = MaterialTheme.typography.titleSmall,
+                label = { Text("Email:", color = Black) },
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -85,21 +71,13 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(20.dp))
 
-            Text(
-                text = "Password:",
-                style = MaterialTheme.typography.labelLarge,
-                color = Black,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                placeholder = { Text("Enter your password...", style = MaterialTheme.typography.labelMedium) },
+                label = { Text("Password:", color = Black) },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                textStyle = MaterialTheme.typography.titleSmall,
+                    .fillMaxWidth(),
+                textStyle = MaterialTheme.typography.labelLarge,
                 visualTransformation = PasswordVisualTransformation(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
@@ -150,6 +128,7 @@ fun LoginScreen(
                 Text(
                     "Welcome Back",
                     style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -170,7 +149,8 @@ fun LoginScreen(
                 Text(
                     "Login with Google",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Black
+                    color = Black,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 

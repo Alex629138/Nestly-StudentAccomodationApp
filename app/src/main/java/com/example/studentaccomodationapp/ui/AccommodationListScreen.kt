@@ -122,7 +122,7 @@ fun AccommodationListScreen(
                 singleLine = true
             )
 
-LazyColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -185,10 +185,17 @@ fun AccommodationCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()){
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.LocationOn, "Location Icon", tint = Blue,
-                        modifier = Modifier.size(20.dp))
+                        Icon(
+                            Icons.Filled.LocationOn,
+                            "Location Icon",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = accommodation.location,
@@ -216,7 +223,7 @@ fun AccommodationCard(
                         contentColor = White
                     ),
                     shape = RoundedCornerShape(12.dp)
-                ){
+                ) {
                     Text(
                         text = "View more details",
                         style = MaterialTheme.typography.labelLarge,

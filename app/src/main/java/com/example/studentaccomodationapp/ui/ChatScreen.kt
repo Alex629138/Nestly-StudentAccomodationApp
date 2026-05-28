@@ -32,7 +32,8 @@ fun ChatScreen(
     onBackClick: () -> Unit
 ) {
     var messageText by remember { mutableStateOf("") }
-    val messages by viewModel.getMessagesForAccommodationAll(accommodationId).collectAsState(initial = emptyList())
+    val messages by viewModel.getMessagesForAccommodationAll(accommodationId)
+        .collectAsState(initial = emptyList())
     val listState = rememberLazyListState()
 
     LaunchedEffect(messages.size) {
@@ -131,9 +132,17 @@ fun ChatScreen(
                         placeholder = {
                             Text("Type a message...", color = Black)
                         },
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(12.dp),
                         singleLine = false,
-                        maxLines = 3
+                        maxLines = 3,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Black,
+                            unfocusedTextColor = Black,
+                            focusedBorderColor = Blue,
+                            unfocusedBorderColor = Black,
+                            focusedLabelColor = Blue,
+                            unfocusedLabelColor = Black
+                        )
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     FilledIconButton(
@@ -151,7 +160,11 @@ fun ChatScreen(
                             }
                         },
                         enabled = messageText.isNotBlank(),
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(48.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Blue,
+                            contentColor = White
+                        )
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.Send,
@@ -167,13 +180,15 @@ fun ChatScreen(
 @Composable
 fun MessageBubble(message: ChatMessage, isFromCurrentUser: Boolean) {
     val alignment = if (isFromCurrentUser) Alignment.End else Alignment.Start
-    val backgroundColor = if (isFromCurrentUser) Blue else Black
-    val textColor = if (isFromCurrentUser) White else White
+    val backgroundColor =
+        if (isFromCurrentUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+    val textColor =
+        if (isFromCurrentUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondary
     val shape = RoundedCornerShape(
-        topStart = 16.dp,
-        topEnd = 16.dp,
-        bottomStart = if (isFromCurrentUser) 16.dp else 4.dp,
-        bottomEnd = if (isFromCurrentUser) 4.dp else 16.dp
+        topStart = 12.dp,
+        topEnd = 12.dp,
+        bottomStart = if (isFromCurrentUser) 12.dp else 4.dp,
+        bottomEnd = if (isFromCurrentUser) 4.dp else 12.dp
     )
 
     Column(
@@ -197,7 +212,7 @@ fun MessageBubble(message: ChatMessage, isFromCurrentUser: Boolean) {
         Text(
             text = formatTimestamp(message.timestamp),
             style = MaterialTheme.typography.labelSmall,
-            color = Black
+            color = MaterialTheme.colorScheme.onBackground
         )
     }
 }
